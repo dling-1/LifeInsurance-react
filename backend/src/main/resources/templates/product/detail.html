@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="fragment">
+
+	<div class="container-fluid">
+		<div th:if="${errorMessage}" id="errorAlert"
+						class="alert alert-primary alert-dismissible fade show text-danger">
+						<span th:text="${errorMessage}"></span>
+					</div>
+					
+					<div th:if="${message}">
+					    <p th:text="${message}"></p>
+					</div>
+
+		<div class="card">
+
+			<div class="card-header bg-primary text-white">
+				商品詳細
+			</div>
+
+			<div class="card-body">
+
+				<table class="table table-bordered table-striped align-middle">
+					<tbody>
+						<tr>
+							<th class="table-light" style="width: 20%;">商品ID</th>
+							<td style="width: 30%;" th:text="${product.productId}"></td>
+							<th class="table-light">商品名</th>
+							<td th:text="${product.productName}"></td>
+
+						</tr>
+
+						<tr>
+							<th class="table-light">商品種別</th>
+							<td th:text="${product.productType}"></td>
+							<th class="table-light">保険期間（年）</th>
+							<td th:text="${product.insuranceTerm}"></td>
+						</tr>
+
+						<tr>
+							<th class="table-light">保険料</th>
+							<td th:text="${product.premiumAmount}"></td>
+							<th class="table-light">保障額</th>
+							<td th:text="${product.insuranceAmount}"></td>
+
+						</tr>
+						
+                        <tr>
+                            <th class="table-light">販売ステータス</th>
+                            <td th:text="${product.saleStatus}"></td>
+                            <th class="table-light">説明</th>
+                            <td th:text="${product.description}"></td>
+							</tr>
+					</tbody>
+				</table>
+
+				<!-- ボタン -->
+				<div class="text-end mt-3">
+					<a class="btn btn-primary" th:href="@{/product/{id}/edit(id=${product.productId})}">編集</a>
+
+					<a class="btn btn-primary" th:href="@{/product/{id}/delete(id=${product.productId})}"
+						onclick="return confirmDelete();">削除</a>
+
+					<button type="button" class="btn btn-secondary" onclick="history.back()">戻る</button>
+
+				</div>
+
+			</div>
+		</div>
+
+	</div>
+
+
+
+<!-- ★ fragment 内に script を置く -->
+<script>
+	function confirmDelete() {
+		return confirm('この商品情報を削除します。\nよろしいですか？');
+	}
+	
+</script>
+
+</div>
+</html>

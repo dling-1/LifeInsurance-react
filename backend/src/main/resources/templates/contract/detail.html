@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="fragment">
+
+    <div class="container-fluid">
+
+        <!-- ================= 契約詳細 ================= -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                契約詳細
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-striped align-middle">
+                    <tbody>
+                        <tr>
+                            <th class="table-light" style="width:20%">契約ID</th>
+                            <td style="width:30%" th:text="${contract.contractId}"></td>
+                            <th class="table-light">顧客名</th>
+                            <td th:text="${contract.application.customer.customerName}"></td>
+                        </tr>
+
+                        <tr>
+                            <th class="table-light">申込ID</th>
+                            <td th:text="${contract.application.applicationId}"></td>
+                            <th class="table-light">契約開始日</th>
+                            <td th:text="${contract.contractStartDate}"></td>
+                        </tr>
+
+                        <tr>
+                            <th class="table-light">契約終了日</th>
+                            <td th:text="${contract.contractEndDate}"></td>
+                            <th class="table-light">作成日</th>
+                            <td th:text="${#temporals.format(contract.createdAt,'yyyy/MM/dd HH:mm')}"></td>
+                        </tr>
+                        <tr>
+                            <th class="table-light">契約ステータス</th>
+                            <td th:text="${contract.contractStatus}"></td>
+                            <th class="table-light">作成者</th>
+                            <td th:text="${contract.createdBy}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= 申込詳細 ================= -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                申込詳細
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-striped align-middle">
+                    <tbody>
+                        <tr>
+                            <th class="table-light" style="width:20%">申込ID</th>
+                            <td style="width:30%" th:text="${contract.application.applicationId}"></td>
+                            <th class="table-light">顧客名</th>
+                            <td th:text="${contract.application.customer.customerName}"></td>
+                        </tr>
+
+                        <tr>
+                            <th class="table-light">支払方法</th>
+                            <td th:text="${contract.application.paymentMethod}"></td>
+                            <th class="table-light">申込ステータス</th>
+                            <td th:text="${contract.application.applicationStatus}"></td>
+                        </tr>
+
+                        <tr>
+                            <th class="table-light">申込日</th>
+                            <td th:text="${contract.application.appliedDate}"></td>
+                            <th class="table-light">作成日</th>
+                            <td th:text="${#temporals.format(contract.application.createdAt,'yyyy/MM/dd HH:mm')}"></td>
+                        </tr>
+
+                        <tr>
+                            <th class="table-light">合計保険料</th>
+                            <td colspan="3">
+                                <span class="text-danger fw-bold"
+                                      th:text="${#numbers.formatInteger(contract.application.totalPremium,1,'COMMA')} + ' 円'">
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= 申込商品一覧 ================= -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                申込商品一覧
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>商品ID</th>
+                            <th>商品名</th>
+                            <th>保険種類</th>
+                            <th>保険期間（年）</th>
+                            <th>保険料</th>
+                            <th>保険金額</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="detail : ${contract.application.detailList}">
+                            <td th:text="${detail.product.productId}"></td>
+                            <td th:text="${detail.product.productName}"></td>
+                            <td th:text="${detail.product.productType}"></td>
+                            <td th:text="${detail.product.insuranceTerm}"></td>
+                            <td th:text="${#numbers.formatInteger(detail.product.premiumAmount,1,'COMMA')}"></td>
+                            <td th:text="${#numbers.formatInteger(detail.product.insuranceAmount,1,'COMMA')}"></td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(contract.application.detailList)}">
+                            <td colspan="6" class="text-center text-muted">
+                                明細はありません
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= ボタン ================= -->
+        <div class="text-end">
+            <a class="btn btn-primary"
+               th:href="@{/application/edit/{id}(id=${contract.application.applicationId})}">
+                支払
+            </a>
+
+            <a class="btn btn-danger"
+               th:href="@{/application/{id}/delete(id=${contract.application.applicationId})}"
+               onclick="return confirmDelete();">
+                契約取消
+            </a>
+
+            <button type="button" class="btn btn-secondary" onclick="history.back()">
+                戻る
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        function confirmDelete() {
+            return confirm('この契約を取消します。\nよろしいですか？');
+        }
+    </script>
+
+</div>
+</html>

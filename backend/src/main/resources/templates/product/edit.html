@@ -1,0 +1,103 @@
+<!-- customer/edit.html -->
+<div th:fragment="fragment">
+
+	<div class="container-fluid">
+
+		<!-- 会員編集 -->
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				商品編集
+			</div>
+
+			<div class="card-body">
+
+				<form th:action="@{/product/update}" th:object="${product}" method="post">
+
+					<!-- 商品ID 商品名-->
+					<div class="row mb-3">
+						<label class="col-2 col-form-label">商品ID</label>
+						<div class="col-4">
+							<input type="text" class="form-control" th:field="*{productId}" readonly />
+						</div>
+						<label class="col-2 col-form-label">商品名</label>
+						<div class="col-4">
+							<input type="text" class="form-control" th:field="*{productName}" />
+						</div>
+
+					</div>
+
+					<!-- 種別 -->
+					<div class="row mb-3">
+
+						<label class="col-2 col-form-label">種別</label>
+						<div class="col-4">
+							<input type="text" class="form-control" th:field="*{productType}" />
+						</div>
+
+						<label class="col-2 col-form-label">保険料</label>
+						<div class="col-4">
+							<input type="text" class="form-control" th:field="*{premiumAmount}" />
+						</div>
+					</div>
+
+					<!-- 保険期間（年） -->
+					<div class="row mb-3">
+						<label class="col-2 col-form-label">保険期間</label>
+						<div class="col-4">
+							<input type="number" class="form-control" th:field="*{insuranceTerm}" />
+						</div>
+
+						<label class="col-2 col-form-label">保険金額</label>
+						<div class="col-4">
+							<input type="text" class="form-control" th:field="*{insuranceAmount}" />
+						</div>
+
+					</div>
+
+					<!-- 保険金額 -->
+					<div class="row mb-3">
+				        <label class="col-2 col-form-label">販売ステータス</label>
+                        <div class="col-4">
+                            <input type="text" class="form-control" th:field="*{saleStatus}" />
+                        </div>
+
+                        <label class="col-2 col-form-label">説明</label>
+                        <div class="col-4">
+                            <input type="text" class="form-control" th:field="*{description}" />
+                        </div>
+					</div>
+
+					<!-- 担当者ID  -->
+					<div class="row mb-3">
+						<label class="col-2 col-form-label">作成者</label>
+						<div class="col-4">
+							<input type="text" class="form-control" th:field="*{createdBy}" readonly />
+						</div>
+					</div>
+
+					<!--					<div class="row mb-3">-->
+					<!--						<label class="col-2 col-form-label">担当者</label>-->
+					<!--						<div class="col-4">-->
+					<!--							<input type="text" class="form-control" th:field="*{staff.staffName}" readonly />-->
+					<!--						</div>-->
+
+
+			</div>
+
+			<!-- staffId は必ず送信 -->
+			<!--					<input type="hidden" th:field="*{createdBy}" />-->
+			<!--<input type="hidden" th:field="*{customerId}" />-->
+			<!-- ボタン -->
+			<div class="text-end">
+				<button type="submit" class="btn btn-primary">更新</button>
+				<button type="button" class="btn btn-secondary" onclick="history.back()">戻る</button>
+			</div>
+
+			</form>
+
+		</div>
+	</div>
+
+</div>
+
+</div>

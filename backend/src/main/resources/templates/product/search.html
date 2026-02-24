@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+	<div th:fragment="fragment">
+			<!-- 検索場合メッセージ -->
+			<div th:if="${errorMessage}" id="errorAlert"
+				class="alert alert-primary alert-dismissible fade show text-danger">
+				<span th:text="${errorMessage}"></span>
+			</div>
+
+			<!-- メッセージ -->
+			<div th:if="${message}" id="successAlert"
+				class="alert alert-primary alert-dismissible fade show text-danger" role="alert">
+				<span th:text="${message}"></span>
+				<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+			</div>
+
+
+			<!-- 検索条件 -->
+			<div class="card mb-3">
+				<div class="card-header bg-primary text-white">
+					商品情報検索条件
+				</div>
+				<div class="card-body">
+
+					<form th:action="@{/product/search}" method="post" id="searchForm">
+
+						<div class="card-body">
+
+							<!-- 1行目 -->
+							<div class="row mb-3 align-items-center gx-3">
+								<label class="col-2 col-form-label pe-1">商品名</label>
+								<div class="col-4 ps-1">
+									<input type="text" name="productName" id="productName" class="form-control"
+										th:value="${productName}">
+
+								</div>
+
+								<label class="col-2 col-form-label pe-1">保険料(円）</label>
+								<div class="col-4 ps-1">
+									<input type="text" name="premiumAmount" id="premiumAmount" class="form-control"
+										th:value="${premiumAmount}">
+								</div>
+							</div>
+
+							<!-- 2行目 -->
+							<div class="row mb-3 align-items-center gx-2">
+								<label class="col-2 col-form-label pe-1">商品種別</label>
+								<div class="col-4 ps-1">
+									
+									<select name="productType" id="productType" class="form-select">
+
+										<!-- 未選択（全件） -->
+										<option value="">-- 選択してください --</option>
+
+										<option value="生命保険" th:selected="${productType == '生命保険'}">
+											生命保険
+										</option>
+
+										<option value="医療保険" th:selected="${productType == '医療保険'}">
+											医療保険
+										</option>
+
+										<option value="がん保険" th:selected="${productType == 'がん保険'}">
+											がん保険
+										</option>
+
+										<option value="学資保険" th:selected="${productType == '学資保険'}">
+											学資保険
+										</option>
+									</select>
+
+								</div>
+
+
+
+
+
+								<label class="col-2 col-form-label pe-1">保険期間（年）</label>
+								<div class="col-4 ps-1">
+									<input type="text" class="form-control" name="insuranceTerm" id="insuranceTerm"
+										th:value="${insuranceTerm}">
+								</div>
+							</div>
+
+							<!-- 3行目 -->
+							<div class="row mb-3 align-items-center gx-2">
+								<label class="col-2 col-form-label pe-1">商品ID</label>
+								<div class="col-4 ps-1">
+									<input type="text" name="productId" id="productId" class="form-control"
+										th:value="${productId}">
+								</div>
+
+								<label class="col-2 col-form-label pe-1">販売ステータス</label>
+								<div class="col-4 ps-1">
+									<input type="text" name="saleStatus" id="saleStatus" class="form-control"
+										th:value="${saleStatus}">
+								</div>
+							</div>
+
+						</div>
+
+
+						<div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+
+							<button type="button" class="btn btn-secondary" onclick="resetSearchForm()">初期化
+							</button>
+
+							<button class="btn btn-primary">
+								検索
+							</button>
+
+							<a class="btn btn-primary" th:href="@{/product/create}">
+								商品登録
+							</a>
+
+						</div>
+					</form>
+				</div>
+			</div>
+
+		<!-- 一覧 -->
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				商品情報一覧
+			</div>
+			<div class="table-responsive">
+				<table class="table table-bordered table-hover text-nowrap">
+					<thead class="table-light">
+						<tr>
+							<th>商品ID</th>
+							<th>商品名</th>
+							<th>商品種別</th>
+							<th>保険期間（年）</th>
+							<th>保険料</th>
+							<th>保障額</th>
+							<th>販売ステータス</th>
+							<th> </th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="product : ${productList}">
+							<td th:text="${product.productId}"></td>
+							<td th:text="${product.productName}"></td>
+							<td th:text="${product.productType}"></td>
+							<td th:text="${product.insuranceTerm}"></td>
+							<td th:text="${product.premiumAmount}"></td>
+							<td th:text="${product.insuranceAmount}"></td>
+							<td th:text="${product.saleStatus}"></td>
+							<td>
+								<a class="btn btn-primary btn-sm rounded-pill px-3"
+									th:href="@{/product/detail/{id}(id=${product.productId})}">詳細</a>
+							</td>
+
+
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+
+		<script>
+			document.addEventListener('DOMContentLoaded', function () {
+				const alert = document.getElementById('successAlert');
+				const erroralert = document.getElementById('errorAlert');
+				if (alert) {
+					setTimeout(function () {
+						alert.classList.remove('show');
+						alert.classList.add('fade');
+						setTimeout(() => alert.remove(), 500);
+					}, 5000); // 5秒後
+				}
+				if (erroralert) {
+					setTimeout(function () {
+						erroralert.classList.remove('show');
+						erroralert.classList.add('fade');
+						setTimeout(() => erroralert.remove(), 500);
+					}, 5000); // 5秒後
+				}
+			});
+
+			function resetSearchForm() {
+				// フォーム入力値をすべてクリア
+				document.getElementById('productName').value = "";
+				document.getElementById('productType').value = "";
+				document.getElementById('insuranceTerm').value = "";
+				//document.getElementById('insuranceAmount').value = "";
+				document.getElementById('saleStatus').value = "";
+				document.getElementById('premiumAmount').value = "";
+				document.getElementById('productId').value = "";
+
+
+			}
+
+		</script>
+
+	</div>
+</body>
+
+</html>

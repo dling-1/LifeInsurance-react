@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.app.mapper.ContractMapper">
+
+	<!-- ===== ResultMap ===== -->
+	<!-- Contract -->
+	<resultMap id="ContractResultMap" type="Contract">
+		<id property="contractId" column="contract_id" />
+		<result property="applicationId" column="application_id" />
+		<result property="contractStartDate"
+			column="contract_start_date" />
+		<result property="contractEndDate" column="contract_end_date" />
+		<result property="contractStatus" column="contract_status" />
+		<result property="totalPremium" column="total_premium" />
+		<result property="createdAt" column="created_at" />
+		<result property="updatedAt" column="updated_at" />
+		<result property="createdBy" column="created_by" />
+
+		<!-- Application -->
+		<association property="application" javaType="Application">
+			<id property="applicationId" column="application_id" />
+			<result property="applicationStatus"
+				column="application_status" />
+			<result property="appliedDate" column="applied_date" />
+			<result property="paymentMethod" column="payment_method" />
+
+			<result property="createdAt" column="created_at" />
+
+			<!-- Customer -->
+			<association property="customer"
+				javaType="com.example.app.domain.Customer">
+				<id property="customerId" column="customer_id" />
+				<result property="customerName" column="customer_name" />
+			</association>
+		</association>
+
+		<!-- 作成者（Staff名だけ使うなら） -->
+		<!-- <association property="staff" javaType="Staff"> -->
+		<!-- <id property="staffId" column="staff_id" /> -->
+		<!-- <result property="staffName" column="staff_name" /> -->
+		<!-- </association> -->
+	</resultMap>
+
+
+	<!-- 全件取得 -->
+
+	<select id="findAll" resultMap="ContractResultMap">
+		SELECT
+		c.*,
+		a.application_id,
+		cu.customer_id,
+		cu.customer_name
+		FROM
+		contract c
+		JOIN application a ON
+		c.application_id = a.application_id
+		JOIN customer cu ON a.customer_id =
+		cu.customer_id
+		ORDER BY c.created_at DESC
+
+	</select>
+
+	<!-- ===== insert ===== -->
+	<insert id="insert" useGeneratedKeys="true"
+		keyProperty="contractId">
+		INSERT INTO contract (
+		application_id,
+		contract_start_date,
+		contract_end_date,
+		contract_status,
+		created_by,
+		created_at,
+		updated_at
+		)
+		VALUES (
+		#{applicationId},
+		#{contractStartDate},
+		#{contractEndDate},
+		#{contractStatus},
+		#{createdBy},
+		NOW(),
+		NOW()
+		)
+	</insert>
+
+	<!-- 契約詳細 -->
+	<select id="findByContractId" resultMap="ContractResultMap">
+		SELECT
+		c.contract_id,
+		c.application_id,
+		c.contract_start_date,
+		c.contract_end_date,
+		c.contract_status,
+		c.created_at,
+		c.updated_at,
+		c.total_premium,
+		c.created_by,
+
+		a.application_id,
+		a.application_status,
+		a.applied_date,
+		a.payment_method,
+		a.created_at AS app_created_at,
+
+		cu.customer_id,
+		cu.customer_name
+
+		FROM contract c
+		JOIN
+		application a ON
+		c.application_id =
+		a.application_id
+		JOIN customer cu ON a.customer_id =
+		cu.customer_id
+		<!-- JOIN staff s ON c.created_by = s.staff_id -->
+		WHERE c.contract_id = #{contractId}
+	
+
+	</select>
+
+	<!-- 申込ID契約中チャック -->
+	<select id="existsActiveContractByApplicationId"
+		resultType="boolean">
+		SELECT COUNT(*)
+		FROM contract
+		WHERE application_id =
+		#{applicationId}
+		AND contract_status = '契約中'
+	</select>
+
+
+	<!-- 契約検索 -->
+	<select id="search" resultMap="ContractResultMap"
+		parameterType="ContractSearch">
+		SELECT
+		c.*,
+		a.application_status,
+		a.applied_date,
+		a.payment_method,
+
+		cu.customer_id,
+		cu.customer_name
+
+		FROM contract c
+		JOIN application a ON
+		c.application_id = a.application_id
+		JOIN customer cu ON a.customer_id =
+		cu.customer_id
+		JOIN application_detail ad ON a.application_id =
+		ad.application_id
+		JOIN product p ON ad.product_id = p.product_id
+
+
+		<where>
+			<!-- 契約ID -->
+			<if test="contractId != null">
+				AND c.contract_id = #{contractId}
+			</if>
+
+			<!-- 申込ID -->
+			<if test="applicationId != null">
+				AND a.application_id = #{applicationId}
+			</if>
+
+			<!-- 顧客名 -->
+			<if test="customerName != null and customerName != ''">
+				AND cu.customer_name LIKE CONCAT('%', #{customerName},
+				'%')
+			</if>
+
+			<!-- 保険種類 -->
+			<if test="productType != null and productType != ''">
+				AND p.product_type = #{productType}
+			</if>
+
+			<!-- 商品名 -->
+			<if test="productName != null and productName != ''">
+				AND p.product_name LIKE CONCAT('%', #{productName}, '%')
+			</if>
+
+			<!-- 支払方法 -->
+			<if test="paymentMethod != null and paymentMethod != ''">
+				AND a.payment_method = #{paymentMethod}
+			</if>
+
+			<!-- 申込ステータス -->
+			<if test="applicationStatus != null and applicationStatus != ''">
+				AND a.application_status = #{applicationStatus}
+			</if>
+
+			<!-- 契約開始日 From -->
+			<if test="contractStartFrom != null">
+				AND c.contract_start_date &gt;= #{contractStartFrom}
+			</if>
+
+			<!-- 契約開始日 To -->
+			<if test="contractStartTo != null">
+				AND c.contract_start_date &lt;= #{contractStartTo}
+			</if>
+		</where>
+
+		ORDER BY c.created_at DESC
+	</select>
+
+</mapper>

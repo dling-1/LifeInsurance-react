@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+	<div th:fragment="fragment">
+		<div class="container-fluid">
+
+			<!-- 商品登録 -->
+			<div class="card">
+				<div class="card-header bg-primary text-white">
+					商品登録
+				</div>
+
+				<div class="card-body">
+
+					<form th:action="@{/product/create}" th:object="${product}" method="post">
+
+						<!-- 商品名 / 保険種類 -->
+						<div class="row mb-3">
+							<label class="col-2 col-form-label">商品名</label>
+							<div class="col-4">
+								<input type="text" class="form-control" th:field="*{productName}"
+									th:classappend="${#fields.hasErrors('productName')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:errors="*{productName}"></div>
+							</div>
+
+							<label class="col-2 col-form-label">種別</label>
+							<div class="col-4">
+
+								<select name="productType" id="productType" class="form-select"
+									th:field="*{productType}"
+									th:classappend="${#fields.hasErrors('productType')} ? 'is-invalid'">
+
+									<!-- 未選択（全件） -->
+									<option value="">-- 選択してください --</option>
+
+									<option value="生命保険" th:selected="${productType == '生命保険'}">
+										生命保険
+									</option>
+
+									<option value="医療保険" th:selected="${productType == '医療保険'}">
+										医療保険
+									</option>
+
+									<option value="がん保険" th:selected="${productType == 'がん保険'}">
+										がん保険
+									</option>
+
+									<option value="学資保険" th:selected="${productType == '学資保険'}">
+										学資保険
+									</option>
+								</select>
+
+
+								<div class="invalid-feedback" th:errors="*{productType}"></div>
+							</div>
+						</div>
+
+						<!-- 保険期間 / 保険料 -->
+						<div class="row mb-3">
+							<label class="col-2 col-form-label">保険期間（年）</label>
+							<div class="col-4">
+								<input type="number" class="form-control" th:field="*{insuranceTerm}"
+									th:classappend="${#fields.hasErrors('insuranceTerm')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:errors="*{insuranceTerm}"></div>
+							</div>
+
+							<label class="col-2 col-form-label">保険料(円)</label>
+							<div class="col-4">
+								<input type="number" class="form-control" th:field="*{premiumAmount}"
+									th:classappend="${#fields.hasErrors('premiumAmount')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:errors="*{premiumAmount}"></div>
+							</div>
+						</div>
+
+						<!-- 保険金額 / 販売ステータス -->
+						<div class="row mb-3">
+							<label class="col-2 col-form-label">保険金額(万)</label>
+							<div class="col-4">
+								<input type="number" class="form-control" th:field="*{insuranceAmount}"
+									th:classappend="${#fields.hasErrors('insuranceAmount')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:errors="*{insuranceAmount}"></div>
+							</div>
+
+							<label class="col-2 col-form-label">販売ステータス</label>
+							<div class="col-4">
+								<select class="form-select" th:field="*{saleStatus}">
+									<option value="">-- 選択 --</option>
+									<option value="ON_SALE">販売中</option>
+									<option value="STOPPED">販売停止</option>
+								</select>
+							</div>
+						</div>
+
+						<!-- 商品説明 -->
+						<div class="row mb-4">
+							<label class="col-2 col-form-label">商品説明</label>
+							<div class="col-10">
+								<textarea class="form-control" th:field="*{description}" rows="3"></textarea>
+							</div>
+						</div>
+
+						<!-- ボタン -->
+						<div class="text-end">
+							<button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
+								登録
+							</button>
+
+							<button type="button" class="btn btn-secondary btn-sm rounded-pill px-4"
+								onclick="history.back()">
+								戻る
+							</button>
+						</div>
+
+					</form>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+</body>
+
+</html>

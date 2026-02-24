@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+	<div th:fragment="fragment">
+
+
+		<!-- 検索場合メッセージ -->
+		<div th:if="${errorMessage}" id="errorAlert"
+			class="alert alert-primary alert-dismissible fade show text-danger">
+			<span th:text="${errorMessage}"></span>
+		</div>
+
+		<!-- 検索結果が0件メッセージ -->
+		<div th:if="${successMessage}" id="successAlert"
+			class="alert alert-primary alert-dismissible fade show text-danger" role="alert">
+			<span th:text="${successMessage}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<!-- 検索条件 -->
+		<div class="card mb-3">
+			<div class="card-header bg-primary text-white">
+				顧客情報検索条件
+			</div>
+			<div class="card-body">
+
+				<form th:action="@{/customer/search}" method="post" id="searchForm">
+
+					<div class="card-body">
+
+						<!-- 1行目 -->
+						<div class="row mb-3 align-items-center gx-3">
+							<label class="col-2 col-form-label pe-1">顧客名</label>
+							<div class="col-4 ps-1">
+								<input type="text" name="customerName" id="customerName" class="form-control"
+									th:value="${customerName}">
+
+							</div>
+
+							<label class="col-2 col-form-label pe-1">生年月日</label>
+
+							<div class="col-4 ps-1">
+								<div class="input-group">
+									<input type="date" name="customerStartFrom" id="customerStartFrom" class="form-control"
+										th:value="${customerStartFrom}">
+
+									<span class="input-group-text">～</span>
+
+									<input type="date" name="customerStartTo" id="customerStartTo" class="form-control"
+										th:value="${customerStartTo}">
+								</div>
+							</div>
+
+						</div>
+
+						<!-- 2行目 -->
+						<div class="row mb-3 align-items-center gx-2">
+							<label class="col-2 col-form-label pe-1">顧客ID</label>
+							<div class="col-4 ps-1">
+								<input type="number" name="customerId" id="customerId" class="form-control"
+									th:value="${customerId}">
+							</div>
+
+							<label class="col-2 col-form-label pe-1">住所</label>
+							<div class="col-4 ps-1">
+								<input type="text" name="address" id="address" class="form-control"
+									th:value="${address}">
+							</div>
+						</div>
+
+						<!-- 3行目 -->
+						<div class="row mb-3 align-items-center gx-2">
+							<label class="col-2 col-form-label pe-1">メール</label>
+							<div class="col-4 ps-1">
+								<input type="text" name="email" id="email" class="form-control" th:value="${email}">
+							</div>
+
+							<label class="col-2 col-form-label pe-1">電話番号</label>
+							<div class="col-4 ps-1">
+								<input type="text" name="phoneNumber" id="phoneNumber" class="form-control"
+									th:value="${phoneNumber}">
+							</div>
+						</div>
+
+					</div>
+
+
+					<div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+
+						<button type="button" class="btn btn-secondary" onclick="resetSearchForm()">初期化
+						</button>
+
+						<button class="btn btn-primary">
+							検索
+						</button>
+
+						<a class="btn btn-primary" th:href="@{/customer/create}">
+							新規顧客登録
+						</a>
+
+					</div>
+				</form>
+			</div>
+		</div>
+
+
+
+
+
+		<!-- 一覧 -->
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				顧客情報一覧
+			</div>
+			<div class="table-responsive">
+				<table class="table table-bordered table-hover text-nowrap">
+					<thead class="table-light">
+						<tr>
+							<th>顧客ID</th>
+							<th>氏名</th>
+							<th>性別</th>
+							<th>年齢</th>
+							<th>生年月日</th>
+							<th>電話番号</th>
+							<th>住所</th>
+							<th>メールアドレス</th>
+							<th>担当者</th>
+							<th></th>
+
+						</tr>
+					</thead>
+
+					<tbody>
+						<tr th:each="customer : ${customerList}">
+							<td th:text="${customer.customerId}"></td>
+							<td th:text="${customer.customerName}"></td>
+							<td th:text="${customer.sex }"></td>
+							<td th:text="${customer.age}"></td>
+							<td th:text="${customer.birthday}"></td>
+							<td th:text="${customer.phoneNumber}"></td>
+							<td th:text="${customer.address}"></td>
+							<td th:text="${customer.email}"></td>
+							<td th:text="${customer.staff.staffName}"></td>
+							<td>
+								<a class="btn btn-primary btn-sm rounded-pill px-3"
+									th:href="@{/customer/detail/{id}(id=${customer.customerId})}">詳細</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+		</div>
+
+
+		<script>
+			document.addEventListener('DOMContentLoaded', function () {
+				const alert = document.getElementById('successAlert');
+				const erroralert = document.getElementById('errorAlert');
+				if (alert) {
+					setTimeout(function () {
+						alert.classList.remove('show');
+						alert.classList.add('fade');
+						setTimeout(() => alert.remove(), 500);
+					}, 5000); // 5秒後
+				}
+				if (erroralert) {
+					setTimeout(function () {
+						erroralert.classList.remove('show');
+						erroralert.classList.add('fade');
+						setTimeout(() => erroralert.remove(), 500);
+					}, 5000); // 5秒後
+				}
+			});
+
+			function resetSearchForm() {
+				// フォーム入力値をすべてクリア
+				document.getElementById('customerName').value = "";
+				document.getElementById('customerStartFrom').value = "";
+				document.getElementById('customerStartTo').value = "";
+				document.getElementById('customerId').value = "";
+				document.getElementById('address').value = "";
+				document.getElementById('email').value = "";
+				document.getElementById('phoneNumber').value = "";
+
+			}
+
+		</script>
+	</div>
+
+</body>
+
+</html>

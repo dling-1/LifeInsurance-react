@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.example.app.mapper.ApplicationDetailMapper">
+
+	<resultMap id="detailResultMap"
+		type="com.example.app.domain.ApplicationDetail">
+
+		<result property="detailId" column="detail_id" />
+
+		<association property="product"
+			javaType="com.example.app.domain.Product">
+			<id property="productId" column="product_id" />
+			<result property="productName" column="product_name" />
+			<result property="productType" column="product_type" />
+			<result property="insuranceTerm" column="insurance_term" />
+			<result property="premiumAmount" column="premium_amount" />
+			<result property="insuranceAmount" column="insurance_amount" />
+		</association>
+
+	</resultMap>
+
+	<select id="findByApplicationId" parameterType="int"
+		resultMap="detailResultMap">
+
+		SELECT
+		ad.detail_id,
+		p.product_id,
+		p.product_name,
+		p.product_type,
+		p.insurance_term,
+		p.premium_amount,
+		p.insurance_amount
+		FROM
+		application_detail ad
+		JOIN product p
+		ON ad.product_id = p.product_id
+		WHERE ad.application_id = #{applicationId}
+		ORDER BY ad.detail_id
+	</select>
+
+
+	<insert id="insert">
+		INSERT INTO application_detail (
+		application_id,
+		product_id,
+		detail_id
+		) VALUES (
+		#{application.applicationId},
+		#{product.productId},
+		#{detailId}
+		)
+	</insert>
+	
+	<!-- 削除 -->
+	<delete id="delete" parameterType="int">
+		DELETE FROM application_detail
+		WHERE
+		application_id = #{applicationId}
+	</delete>
+	
+	<!-- 使用件数取得 -->
+	<select id="countUsedInApplication" parameterType="int"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM application_detail
+		WHERE product_id = #{productId}
+	</select>
+	
+	
+
+</mapper>

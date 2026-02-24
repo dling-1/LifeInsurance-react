@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>生命保険契約管理システム </title>
+	<link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+	<div class="login-box">
+
+		<!-- ロゴ（画像がある場合） -->
+		<div class="logo">
+			<strong>生命保険契約管理システム</strong>
+		</div>
+
+		<div class="title">
+			営業担当者ログイン画面
+		</div>
+		<div class="error" th:if="${errorMessage}" th:text="${errorMessage}">
+		</div>
+		<!-- ログインフォーム -->
+		<form th:action="@{/login/auth}" method="post" th:object="${staff}">
+			<span th:errors="*{loginId}" class="error"></span>
+			<label>ユーザID:</label>
+			<input type="text" id="loginId" th:field="*{loginId}" placeholder="ユーザIDを入力してください">
+
+			<span th:errors="*{password}" class="error"></span>
+			<label>パスワード:</label>
+			<input type="password" id="password" th:field="*{password}" placeholder="パスワードを入力してください">
+			
+			<button type="submit" class="login-btn">ログイン</button>
+
+		</form>
+
+
+		<div class="link-area">
+			<p><a href="#">パスワードをお忘れですか？</a></p>
+			<p><a href="#">初めて利用される方はこちら（新規ユーザ登録）</a></p>
+		</div>
+
+	</div>
+
+	<script>
+		// エラーメッセージを5秒後に非表示にする
+		window.onload = function () {
+			const errorDiv = document.querySelector('.error');
+			if (errorDiv) {
+				setTimeout(() => {
+					errorDiv.style.display = 'none';
+				}, 5000);
+			}
+		};
+	</script>
+</body>
+
+</html>

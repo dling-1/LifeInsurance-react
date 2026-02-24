@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>生命保険管理システム</title>
+
+	<!-- Bootstrap -->
+	<link th:href="@{/css/bootstrap.min.css}" rel="stylesheet" />
+	<!-- Bootstrap Icons -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+	<link th:href="@{/css/custom.css}" rel="stylesheet" />
+</head>
+
+<body class="d-flex flex-column vh-100 bg-light">
+
+	<!-- ===== ヘッダ ===== -->
+	<header class="navbar navbar-expand navbar-dark bg-primary px-4 shadow-sm">
+		<span class="navbar-brand fw-semibold">生命保険管理システム</span>
+
+		<div class="ms-auto d-flex align-items-center gap-3">
+			<span class="badge bg-white text-primary fs-6 px-3 py-2">
+				[[${session.loginname.staffName}]]
+			</span>
+
+			<form th:action="@{/login/logout}" method="get">
+				<button type="submit" class="btn btn-outline-light btn-sm">
+					ログアウト
+				</button>
+			</form>
+		</div>
+	</header>
+
+	<!-- ===== メイン ===== -->
+	<div class="container-fluid flex-grow-1">
+		<div class="row h-100">
+
+			<!-- ===== 左メニュー ===== -->
+			<nav class="col-2 border-end bg-white pt-3">
+				<ul class="nav nav-pills flex-column gap-1 px-2">
+
+					<li class="nav-item">
+						<a class="nav-link fw-semibold " href="/customer/showSearch">
+							<i class="bi bi-people-fill me-2"></i> 顧客管理
+						</a>
+					</li>
+
+					<li class="nav-item">
+						<a class="nav-link fw-semibold " href="/product/showSearch">
+							<i class="bi bi-box-seam me-2"></i> 商品管理
+						</a>
+					</li>
+
+					<li class="nav-item">
+						<a class="nav-link fw-semibold " href="/application/showSearch">
+							<i class="bi bi-pencil-square me-2"></i> 申込管理
+						</a>
+					</li>
+
+					<li class="nav-item">
+						<a class="nav-link fw-semibold " href="/contract/showSearch">
+							<i class="bi bi-file-earmark-text me-2"></i> 契約管理
+						</a>
+					</li>
+
+<!--					<li class="nav-item">-->
+<!--						<a class="nav-link fw-semibold text-secondary" href="#">-->
+<!--							<i class="bi bi-cash-stack me-2"></i> 支払管理-->
+<!--						</a>-->
+<!--					</li>-->
+
+				</ul>
+			</nav>
+
+			<!-- ===== 右メイン画面 ===== -->
+			<main class="col-10 pt-4 px-4 bg-light">
+
+				<th:block th:switch="${function}">
+
+					<!--会員-->
+					<th:block th:case="'customer'">
+						<div th:replace="~{customer/search :: fragment}"></div>
+					</th:block>
+
+					<th:block th:case="'customer_create'">
+						<div th:replace="~{customer/create :: fragment}"></div>
+					</th:block>
+
+					<th:block th:case="'customer_detail'">
+						<div th:replace="~{customer/detail :: fragment}"></div>
+					</th:block>
+
+					<th:block th:case="'customer_edit'">
+						<div th:replace="~{customer/edit :: fragment}"></div>
+					</th:block>
+
+					<!--商品-->
+					<th:block th:case="'product'">
+						<div th:replace="~{product/search :: fragment}"></div>
+					</th:block>
+
+					<th:block th:case="'product_create'">
+						<div th:replace="~{product/create :: fragment}"></div>
+					</th:block>
+
+					<th:block th:case="'product_edit'">
+						<div th:replace="~{product/edit :: fragment}"></div>
+					</th:block>
+
+					<th:block th:case="'product_detail'">
+						<div th:replace="~{product/detail :: fragment}"></div>
+					</th:block>
+
+					<!--申込-->
+					<th:block th:case="'application'">
+						<div th:replace="~{application/search :: fragment}"></div>
+					</th:block>
+					<!--新規-->
+					<th:block th:case="'application_create'">
+						<div th:replace="~{application/create :: fragment}"></div>
+					</th:block>
+					<!--詳細-->
+					<th:block th:case="'application_detail'">
+						<div th:replace="~{application/detail :: fragment}"></div>
+					</th:block>
+					
+					<!--編集-->
+					<th:block th:case="'application_edit'">
+						<div th:replace="~{application/edit :: fragment}"></div>
+					</th:block>
+					
+					
+                   <!--  契約画面-->
+					<th:block th:case="'contract'">
+						<div th:replace="~{contract/search :: fragment}"></div>
+					</th:block>
+					<th:block th:case="'contract_create'">
+						<div th:replace="~{contract/create :: fragment}"></div>
+					</th:block>
+					<th:block th:case="'contract_detail'">
+						<div th:replace="~{contract/detail :: fragment}"></div>
+					</th:block>
+					
+					
+
+					<!-- デフォルト -->
+					<th:block th:case="*">
+						<div class="text-center mt-5">
+						        <img th:src="@{/images/imgs.jpg}"
+						             class="img-fluid rounded shadow-sm w-100"
+						             style="max-height: 80vh; object-fit: contain;"
+						             alt="トップ画像">
+						    </div>
+					</th:block>
+
+				</th:block>
+
+			</main>
+
+		</div>
+	</div>
+
+	<!-- ===== フッタ ===== -->
+	<footer class="bg-white border-top text-center py-3 small text-muted">
+		© 2026 生命保険管理システム
+	</footer>
+
+</body>
+
+</html>

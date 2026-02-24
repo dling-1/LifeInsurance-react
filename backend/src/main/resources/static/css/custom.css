@@ -1,0 +1,75 @@
+/* =========================
+   Bootstrap primary 色の上書き
+   業務向け・淡いブルー
+   ========================= */
+
+:root {
+  --bs-primary: rgb(105, 162, 224);          /* メインブルー（やや淡い） */
+  --bs-primary-rgb: 79, 127, 209;
+}
+
+/* bg-primary */
+.bg-primary {
+  background-color: var(--bs-primary) !important;
+}
+
+/* text-primary */
+.text-primary {
+  color: var(--bs-primary) !important;
+}
+
+/* btn-primary */
+.btn-primary {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+
+.btn-primary:hover {
+  background-color: #426bb3;
+  border-color: #426bb3;
+}
+
+/* ===== 左メニュー 共通 ===== */
+.side-menu .nav-link {
+  color: #6c757d;                 /* 通常文字色（落ち着いたグレー） */
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  transition: all 0.15s ease-in-out;
+}
+
+/* ===== マウスホバー時 ===== */
+.side-menu .nav-link:hover {
+  color: #0d6efd;                 /* Bootstrap primary */
+  background-color: #f1f5ff;      /* 淡いブルー */
+  text-decoration: none;
+}
+
+/* ===== active（選択中） ===== */
+.side-menu .nav-link.active {
+  color: #ffffff;
+  background-color: #0d6efd;
+  box-shadow: 0 2px 6px rgba(13, 110, 253, 0.35);
+}
+
+/* ===== active + hover（自然な変化） ===== */
+.side-menu .nav-link.active:hover {
+  background-color: #0b5ed7;      /* 少し濃い primary */
+}
+
+/* ===== アイコン ===== */
+.side-menu .nav-link i {
+  font-size: 1.1rem;
+}
+
+.side-menu {
+  font-size: 0.95rem;
+}
+
+.side-menu .nav-link {
+  min-height: 44px; /* 業務システムで推奨 */
+}
+
+.nav-pills .nav-link.active {
+  color: #fff;
+  background-color: var(--bs-primary);
+}

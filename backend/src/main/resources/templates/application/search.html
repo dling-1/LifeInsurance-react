@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+	<div th:fragment="fragment">
+
+<!--		<div class="container-fluid">-->
+
+			<!-- 申込検索場合メッセージ -->
+			<div th:if="${errorMessage}" id="errorAlert"
+				class="alert alert-primary alert-dismissible fade show text-danger">
+				<span th:text="${errorMessage}"></span>
+			</div>
+
+			<!-- 申込検索結果が0件メッセージ -->
+			<div th:if="${successMessage}" id="successAlert"
+				class="alert alert-primary alert-dismissible fade show text-danger" role="alert">
+				<span th:text="${successMessage}"></span>
+				<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+			</div>
+
+			<!-- 申込検索条件 -->
+			<div class="card mb-3">
+				<div class="card-header bg-primary text-white">
+					申込情報検索条件
+				</div>
+				<div class="card-body">
+
+					<form th:action="@{/application/search}" method="post" id="searchForm">
+
+						<div class="card-body">
+
+							<!-- 1行目 -->
+							<div class="row mb-3 align-items-center gx-3">
+								<label class="col-2 col-form-label pe-1">申込ID</label>
+								<div class="col-4 ps-1">
+									<input type="text" name="applicationId" id="applicationId" class="form-control"
+										th:value="${applicationId}">
+
+								</div>
+
+								<label class="col-2 col-form-label pe-1">顧客名</label>
+								<div class="col-4 ps-1">
+									<input type="text" name="customerName" id="customerName" class="form-control"
+										th:value="${customerName}">
+								</div>
+							</div>
+
+							<!-- 2行目 -->
+							<div class="row mb-3 align-items-center gx-2">
+								<label class="col-2 col-form-label pe-1">商品名</label>
+								<div class="col-4 ps-1">
+
+									<input type="text" name="productName" id="productName" class="form-control"
+										th:value="${productName}">
+
+								</div>
+
+								<label class="col-2 col-form-label pe-1">商品種別</label>
+								<div class="col-4 ps-1">
+									<select name="productType" id="productType" class="form-select">
+
+										<!-- 未選択（全件） -->
+										<option value="">-- 選択してください --</option>
+
+										<option value="生命保険" th:selected="${productType == '生命保険'}">
+											生命保険
+										</option>
+
+										<option value="医療保険" th:selected="${productType == '医療保険'}">
+											医療保険
+										</option>
+
+										<option value="がん保険" th:selected="${productType == 'がん保険'}">
+											がん保険
+										</option>
+
+										<option value="学資保険" th:selected="${productType == '学資保険'}">
+											学資保険
+										</option>
+									</select>
+								</div>
+							</div>
+
+
+							<!-- 3行目 -->
+							<div class="row mb-3 align-items-center gx-2">
+								<label class="col-2 col-form-label pe-1">支払方法</label>
+								<div class="col-4 ps-1">
+									<select name="paymentMethod" id="paymentMethod" class="form-select">
+										<option value="">-- 選択してください --</option>
+										<option value="クレジットカード" th:selected="${paymentMethod == 'クレジットカード'}">
+											クレジットカード
+										</option>
+										<option value="銀行振込" th:selected="${paymentMethod == '銀行振込'}">
+											銀行振込
+										</option>
+										<option value="現金" th:selected="${paymentMethod == '現金'}">
+											現金
+										</option>
+									</select>
+								</div>
+
+								<label class="col-2 col-form-label pe-1">申込ステータス</label>
+								<div class="col-4 ps-1">
+									<select name="applicationStatus" id="applicationStatus" class="form-select">
+										<option value="">-- 選択してください --</option>
+										<option value="新規" th:selected="${applicationStatus == '新規'}">新規</option>
+										<option value="承認" th:selected="${applicationStatus == '承認済'}">承認済</option>
+									</select>
+
+								</div>
+							</div>
+							<!-- ４行目 -->
+							<div class="row mb-3 align-items-center gx-2">
+								<label class="col-2 col-form-label pe-1">申込開始日</label>
+
+								<div class="col-4">
+									<div class="input-group">
+										<input type="date" name="startDate" id="startDate" class="form-control"
+											th:value="${startDate}">
+										<span class="input-group-text">～</span>
+										<input type="date" name="endDate" id="endDate" class="form-control"
+											th:value="${endDate}">
+									</div>
+								</div>
+							</div>
+						</div>
+
+
+						<div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+
+							<button type="button" class="btn btn-secondary" onclick="resetSearchForm()">初期化
+							</button>
+
+							<button class="btn btn-primary">
+								検索
+							</button>
+
+							<a class="btn btn-primary" th:href="@{/application/create}">
+								新規申込
+							</a>
+
+						</div>
+					</form>
+				</div>
+			</div>
+<!--		</div>-->
+
+
+
+
+		<!-- 一覧 -->
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				申込情報一覧
+			</div>
+			<div class="card-body">
+				<table class="table table-bordered table-hover">
+					<thead class="table-light">
+						<tr>
+							<th>申込ID</th>
+							<th>顧客名</th>
+							<th>申込日</th>
+							<th>支払方法</th>
+							<th>申込ステータス</th>
+							<th>作成日</th>
+							<th>操作</th>
+
+						</tr>
+					</thead>
+
+					<tbody>
+						<tr th:each="app : ${applicationList}">
+							<td th:text="${app.applicationId}"></td>
+
+							<td th:text="${app.customer != null ? app.customer.customerName : ''}"></td>
+
+							<td th:text="${app.appliedDate}"></td>
+
+							<td th:text="${app.paymentMethod}"></td>
+
+							<td th:text="${app.applicationStatus}"></td>
+
+							<td th:text="${#temporals.format(app.createdAt, 'yyyy-MM-dd')}"></td>
+
+							<td>
+								<a class="btn btn-primary btn-sm rounded-pill px-3"
+									th:href="@{/application/detail/{id}(id=${app.applicationId})}">
+									詳細
+								</a>
+								<a class="btn btn-primary btn-sm rounded-pill px-3"
+								    th:if="${app.applicationStatus == '承認済'}"
+									th:href="@{/contract/create/{id}(id=${app.applicationId})}">
+									契約
+								</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+		</div>
+
+
+		<script>
+			document.addEventListener('DOMContentLoaded', function () {
+				const alert = document.getElementById('successAlert');
+				const erroralert = document.getElementById('errorAlert');
+				if (alert) {
+					setTimeout(function () {
+						alert.classList.remove('show');
+						alert.classList.add('fade');
+						setTimeout(() => alert.remove(), 500);
+					}, 5000); // 5秒後
+				}
+				if (erroralert) {
+					setTimeout(function () {
+						erroralert.classList.remove('show');
+						erroralert.classList.add('fade');
+						setTimeout(() => erroralert.remove(), 500);
+					}, 5000); // 5秒後
+				}
+			});
+
+			function resetSearchForm() {
+				// フォーム入力値をすべてクリア
+				document.getElementById('applicationId').value = "";
+				document.getElementById('customerName').value = "";
+				document.getElementById('productName').value = "";
+				document.getElementById('applicationStatus').value = "";
+				document.getElementById('startDate').value = "";
+				document.getElementById('endDate').value = "";
+				document.getElementById('paymentMethod').value = "";
+				document.getElementById('productType').value = "";
+
+			}
+
+		</script>
+	</div>
+
+</body>
+
+</html>

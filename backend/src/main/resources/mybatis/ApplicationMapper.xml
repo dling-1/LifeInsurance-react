@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.app.mapper.ApplicationMapper">
+
+	<!-- ========================= -->
+	<!-- resultMap（JOIN用） -->
+	<!-- ========================= -->
+	<resultMap id="applicationResultMap"
+		type="com.example.app.domain.Application">
+
+		<id property="applicationId" column="application_id" />
+
+		<result property="appliedDate" column="applied_date" />
+		<result property="paymentMethod" column="payment_method" />
+		<result property="applicationStatus"
+			column="application_status" />
+		<result property="createdAt" column="created_at" />
+		<result property="updatedAt" column="updated_at" />
+
+		<!-- 顧客 -->
+		<association property="customer"
+			javaType="com.example.app.domain.Customer">
+			<id property="customerId" column="customer_id" />
+			<result property="customerName" column="customer_name" />
+			<result property="phoneNumber" column="phone_number" />
+		</association>
+
+	</resultMap>
+
+	<!-- ========================= -->
+	<!-- 新規申込登録 -->
+	<!-- ========================= -->
+	<insert id="insert"
+		parameterType="com.example.app.domain.Application"
+		useGeneratedKeys="true" keyProperty="applicationId">
+
+		INSERT INTO application (
+		customer_id,
+		applied_date,
+		payment_method,
+		application_status,
+		created_at,
+		created_by
+		) VALUES (
+		#{customer.customerId},
+		#{appliedDate},
+		#{paymentMethod},
+		#{applicationStatus},
+		NOW(),
+		#{createdBy}
+		)
+
+	</insert>
+
+	<!-- ========================= -->
+	<!-- 申込一覧 -->
+	<!-- ========================= -->
+	<select id="findAll" resultMap="applicationResultMap">
+		SELECT
+		a.application_id,
+		a.applied_date,
+		a.payment_method,
+		a.application_status,
+		a.created_at,
+		a.updated_at,
+
+		c.customer_id,
+		c.customer_name,
+		c.phone_number
+
+
+		FROM
+		application a
+		JOIN customer c
+		ON a.customer_id = c.customer_id
+
+		ORDER BY
+		a.created_at DESC
+	</select>
+
+	<!-- ========================= -->
+	<!-- 申込詳細 -->
+	<!-- ========================= -->
+	<select id="findById" parameterType="int"
+		resultMap="applicationResultMap">
+
+		SELECT
+		a.application_id,
+		a.applied_date,
+		a.payment_method,
+		a.application_status,
+		a.created_at,
+		a.updated_at,
+
+		c.customer_id,
+		c.customer_name,
+		c.customer_name_kana,
+		c.phone_number,
+		c.email,
+		c.address
+
+
+		FROM application a
+		JOIN customer c
+		ON a.customer_id = c.customer_id
+
+		WHERE a.application_id = #{applicationId}
+	</select>
+
+	<!-- 更新 -->
+	<update id="updateApplication" parameterType="Application">
+		UPDATE application
+		SET
+		payment_method = #{paymentMethod},
+		applied_date = #{appliedDate},
+		application_status = #{applicationStatus},
+		updated_at = NOW()
+		WHERE
+		application_id = #{applicationId}
+	</update>
+
+	<!-- 削除 -->
+	<delete id="delete" parameterType="int">
+		DELETE FROM application
+		WHERE
+		application_id = #{applicationId}
+	</delete>
+
+
+	<!-- 検索条件 -->
+	<select id="search"
+		parameterType="com.example.app.domain.Application"
+		resultMap="applicationResultMap">
+
+		SELECT
+		a.application_id,
+		a.applied_date,
+		a.payment_method,
+		a.application_status,
+		a.created_at,
+
+		c.customer_id,
+		c.customer_name
+
+		FROM
+		application a
+		LEFT JOIN customer c
+		ON a.customer_id = c.customer_id
+		LEFT
+		JOIN application_detail d
+		ON a.application_id = d.application_id
+		LEFT
+		JOIN product p
+		ON d.product_id = p.product_id
+
+		<where>
+			<if test="applicationId != null">
+				AND a.application_id = #{applicationId}
+			</if>
+
+			<if
+				test="customer.customerName != null and customer.customerName != ''">
+				AND c.customer_name LIKE CONCAT('%', #{customer.customerName},
+				'%')
+			</if>
+
+			<if
+				test="product.productName != null and product.productName != ''">
+				AND p.product_name LIKE CONCAT('%', #{product.productName},
+				'%')
+			</if>
+
+			<if
+				test="product.productType != null and product.productType != ''">
+				AND p.product_type = #{product.productType}
+			</if>
+
+			<if test="paymentMethod != null and paymentMethod != ''">
+				AND a.payment_method = #{paymentMethod}
+			</if>
+
+			<if test="applicationStatus != null and applicationStatus != ''">
+				AND a.application_status = #{applicationStatus}
+			</if>
+
+			<if test="startDate != null">
+				AND a.applied_date <![CDATA[>=]]>
+				#{startDate}
+			</if>
+
+			<if test="endDate != null">
+				AND a.applied_date <![CDATA[<=]]>
+				#{endDate}
+			</if>
+		</where>
+
+		ORDER BY a.application_id DESC
+	</select>
+
+
+
+</mapper>

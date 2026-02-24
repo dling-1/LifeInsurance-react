@@ -1,0 +1,169 @@
+<div th:fragment="fragment">
+
+
+	<!-- 検索結果が0件メッセージ -->
+	<div th:if="${successMessage}" id="successAlert" class="alert alert-primary alert-dismissible fade show text-danger"
+		role="alert">
+		<span th:text="${successMessage}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	</div>
+	<div class="card mb-3">
+		<div class="card-header bg-primary text-white">
+			契約情報検索条件
+		</div>
+
+		<div class="card-body">
+			<form th:action="@{/contract/search}" th:object="${contractSearch}" method="post">
+
+				<div class="row mb-3">
+					<label class="col-2 col-form-label">契約ID</label>
+					<div class="col-4">
+						<input type="text" class="form-control" th:field="*{contractId}" id="contractId">
+					</div>
+
+					<label class="col-2 col-form-label pe-1">顧客名</label>
+					<div class="col-4 ps-1">
+						<input type="text" th:field="*{customerName}" id="customerName" class="form-control">
+					</div>
+				</div>
+
+				<!-- 2行目 -->
+				<div class="row mb-3 align-items-center gx-2">
+					<label class="col-2 col-form-label pe-1">商品名</label>
+					<div class="col-4 ps-1">
+						<input type="text" th:field="*{productName}" id="productName" class="form-control">
+					</div>
+
+					<label class="col-2 col-form-label pe-1">商品種別</label>
+					<div class="col-4 ps-1">
+						<select th:field="*{productType}" id="productType" class="form-select">
+							<option value="">-- 選択してください --</option>
+							<option value="生命保険">生命保険</option>
+							<option value="医療保険">医療保険</option>
+							<option value="がん保険">がん保険</option>
+							<option value="学資保険">学資保険</option>
+						</select>
+					</div>
+				</div>
+
+				<!-- 3行目 -->
+				<div class="row mb-3 align-items-center gx-2">
+					<label class="col-2 col-form-label pe-1">支払方法</label>
+					<div class="col-4 ps-1">
+						<select th:field="*{paymentMethod}" id="paymentMethod" class="form-select">
+							<option value="">-- 選択してください --</option>
+							<option value="クレジットカード">クレジットカード</option>
+							<option value="銀行振込">銀行振込</option>
+							<option value="現金">現金</option>
+						</select>
+					</div>
+
+					<label class="col-2 col-form-label pe-1">申込ステータス</label>
+					<div class="col-4 ps-1">
+						<select th:field="*{applicationStatus}" id="applicationStatus" class="form-select">
+							<option value="">-- 選択してください --</option>
+							<option value="新規">新規</option>
+							<option value="承認">承認</option>
+						</select>
+					</div>
+				</div>
+				<!-- ４行目 -->
+				<div class="row mb-3 align-items-center gx-2">
+					<label class="col-2 col-form-label pe-1">契約開始日</label>
+
+					<div class="col-4">
+						<div class="input-group">
+							<input type="date" th:field="*{contractStartFrom}" id="contractStartFrom" class="form-control">
+							<span class="input-group-text">～</span>
+							<input type="date" th:field="*{contractStartTo}" id="contractStartTo" class="form-control">
+						</div>
+					</div>
+					<!-- 右側空欄 -->
+					<div class="col-6"></div>
+				</div>
+
+				<div class="text-end">
+					<button type="button" class="btn btn-secondary" onclick="resetSearchForm()">初期化</button>
+					<button class="btn btn-primary">検索</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- 検索結果 -->
+	<div class="card">
+		<div class="card-header bg-primary text-white">
+			契約情報一覧
+		</div>
+		<div class="card-body">
+			<table class="table table-bordered table-hover">
+				<thead class="table-light">
+					<tr>
+
+						<th>顧客名</th>
+						<th>契約ID</th>
+						<th>契約ステータス</th>
+						<th>契約開始日</th>
+						<th>契約終了日</th>
+						<th>担当者</th>
+						
+						<th>操作</th>
+
+					</tr>
+				</thead>
+
+				<tbody>
+						
+					<tr th:each="c : ${contractList}">
+						<td th:text="${c.application.customer.customerName}"></td>
+						<td th:text="${c.contractId}"></td>
+						<td th:text="${c.contractStatus}"></td>
+						<td th:text="${c.contractStartDate}"></td>
+						<td th:text="${c.contractEndDate}"></td>
+						<td th:text="${c.createdBy}"></td>
+						<td>
+							<a class="btn btn-primary btn-sm rounded-pill px-3"
+								th:href="@{/contract/detail/{id}(id=${c.contractId})}">
+								詳細
+							</a>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+	</div>
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const alert = document.getElementById('successAlert');
+			const erroralert = document.getElementById('errorAlert');
+			if (alert) {
+				setTimeout(function () {
+					alert.classList.remove('show');
+					alert.classList.add('fade');
+					setTimeout(() => alert.remove(), 500);
+				}, 5000); // 5秒後
+			}
+			if (erroralert) {
+				setTimeout(function () {
+					erroralert.classList.remove('show');
+					erroralert.classList.add('fade');
+					setTimeout(() => erroralert.remove(), 500);
+				}, 5000); // 5秒後
+			}
+		});
+
+		function resetSearchForm() {
+			document.getElementById('contractId').value = "";
+			document.getElementById('customerName').value = "";
+			document.getElementById('productName').value = "";
+			document.getElementById('productType').value = "";
+			document.getElementById('paymentMethod').value = "";
+			document.getElementById('applicationStatus').value = "";
+			document.getElementById('contractStartFrom').value = "";
+			document.getElementById('contractStartTo').value = "";
+		}
+
+	</script>
+
+</div>

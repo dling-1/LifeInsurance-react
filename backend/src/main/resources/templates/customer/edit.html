@@ -1,0 +1,96 @@
+<!-- customer/edit.html -->
+<div th:fragment="fragment">
+
+    <div class="container-fluid">
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                会員編集
+            </div>
+
+            <div class="card-body">
+
+                <form th:action="@{/customer/update}"
+                      th:object="${customer}"
+                      method="post">
+
+                    <!-- 会員ID / 氏名 -->
+                    <div class="row mb-3">
+                        <label class="col-2 col-form-label">会員ID</label>
+                        <div class="col-4">
+                            <input type="text" class="form-control"
+                                   th:field="*{customerId}" readonly />
+                        </div>
+
+                        <label class="col-2 col-form-label">氏名</label>
+                        <div class="col-4">
+                            <input type="text" class="form-control"
+                                   th:field="*{customerName}" />
+                        </div>
+                    </div>
+
+                    <!-- 性別 / 氏名カナ -->
+                    <div class="row mb-3">
+                        <label class="col-2 col-form-label">性別</label>
+                        <div class="col-4">
+							<input type="radio" th:field="*{sex}" value="男性"> 男性
+							<input type="radio" th:field="*{sex}" value="女性"> 女性
+                        </div>
+
+                        <label class="col-2 col-form-label">氏名（カナ）</label>
+                        <div class="col-4">
+                            <input type="text" class="form-control"
+                                   th:field="*{customerNameKana}" />
+                        </div>
+                    </div>
+
+                    <!-- 電話番号 / 住所 -->
+                    <div class="row mb-3">
+                        <label class="col-2 col-form-label">電話番号</label>
+                        <div class="col-4">
+                            <input type="tel" class="form-control"
+                                   th:field="*{phoneNumber}" />
+                        </div>
+
+                        <label class="col-2 col-form-label">住所</label>
+                        <div class="col-4">
+                            <input type="text" class="form-control"
+                                   th:field="*{address}" />
+                        </div>
+                    </div>
+
+                    <!-- メール / 担当者 -->
+                    <div class="row mb-3">
+
+                        <label class="col-2 col-form-label">メール</label>
+                        <div class="col-4">
+                            <input type="email" class="form-control"
+                                   th:field="*{email}" />
+                        </div>
+                        <label class="col-2 col-form-label">生年月日</label>
+                        <div class="col-4">
+                            <input type="text" class="form-control"
+                                   th:field="*{birthday}" />
+                        </div>
+                       
+                    </div>
+
+                    <!-- hidden -->
+                    <input type="hidden" th:field="*{staff.staffId}" />
+                    <input type="hidden" th:field="*{customerId}" />
+
+                    <!-- ボタン -->
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">更新</button>
+                        <button type="button" class="btn btn-secondary"
+                                onclick="history.back()">戻る</button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>

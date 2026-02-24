@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.app.mapper.ProductMapper">
+
+	<sql id="joinSelect">
+		SELECT
+		product_id,
+		product_name,
+		product_type,
+		insurance_term,
+		premium_amount,
+		insurance_amount,
+		description,
+		sale_status,
+		created_by,
+		updated_by,
+		created_at,
+		updated_at
+		FROM product
+
+	</sql>
+
+	<!-- ===================== -->
+	<!-- ResultMap -->
+	<!-- ===================== -->
+	<resultMap id="ProductResultMap"
+		type="com.example.app.domain.Product">
+		<id property="productId" column="product_id" />
+		<result property="productName" column="product_name" />
+		<result property="productType" column="product_type" />
+		<result property="insuranceTerm" column="insurance_term" />
+		<result property="premiumAmount" column="premium_amount" />
+		<result property="insuranceAmount" column="insurance_amount" />
+		<result property="description" column="description" />
+		<result property="saleStatus" column="sale_status" />
+		<result property="createdBy" column="created_by" />
+		<result property="updatedBy" column="updated_by" />
+		<result property="createdAt" column="created_at" />
+		<result property="updatedAt" column="updated_at" />
+	</resultMap>
+
+	<!-- ===================== -->
+	<!-- 全件取得 -->
+	<!-- ===================== -->
+	<select id="findAll" resultMap="ProductResultMap">
+		<include refid="joinSelect"></include>
+		ORDER BY product_id
+	</select>
+
+	<!-- ===================== -->
+	<!-- ID取得 -->
+	<!-- ===================== -->
+	<select id="findById" parameterType="int"
+		resultMap="ProductResultMap">
+		<include refid="joinSelect"></include>
+		WHERE product_id = #{productId}
+	</select>
+
+	<!-- ===================== -->
+	<!-- 登録 -->
+	<!-- ===================== -->
+	<insert id="insert" parameterType="Product"
+		keyProperty="productId">
+		INSERT INTO product (
+		product_name,
+		product_type,
+		insurance_term,
+		premium_amount,
+		insurance_amount,
+		description,
+		sale_status,
+		created_by,
+		updated_by,
+		created_at,
+		updated_at
+		) VALUES (
+		#{productName},
+		#{productType},
+		#{insuranceTerm},
+		#{premiumAmount},
+		#{insuranceAmount},
+		#{description},
+		#{saleStatus},
+		#{createdBy},
+		#{updatedBy},
+		NOW(),
+		NOW()
+		)
+	</insert>
+
+	<!-- ===================== -->
+	<!-- 更新 -->
+	<!-- ===================== -->
+	<update id="update"
+		parameterType="com.example.app.domain.Product">
+		UPDATE product
+		SET
+		product_name = #{productName},
+		product_type = #{productType},
+		insurance_term = #{insuranceTerm},
+		premium_amount = #{premiumAmount},
+		insurance_amount =
+		#{insuranceAmount},
+		description = #{description},
+		sale_status =
+		#{saleStatus},
+		updated_by = #{updatedBy},
+		updated_at = NOW()
+		WHERE
+		product_id = #{productId}
+	</update>
+
+	<!-- ===================== -->
+	<!-- 削除処理 -->
+	<!-- ===================== -->
+	
+	<delete id="deleteById" parameterType="int">
+		DELETE FROM product
+		WHERE
+		product_id = #{productId}
+	</delete>
+
+	<!-- ===================== -->
+	<!-- 検索 -->
+	<!-- ===================== -->
+	<select id="search" parameterType="map"
+		resultMap="ProductResultMap">
+		<include refid="joinSelect" />
+
+		WHERE 1=1
+
+		<if test="productId != null">
+			AND product_id = #{productId}
+		</if>
+
+		<if test="productName != null and productName != ''">
+			AND product_name LIKE CONCAT('%', #{productName}, '%')
+		</if>
+
+		<if test="productType != null and productType != ''">
+			AND product_type = #{productType}
+		</if>
+
+		<if test="saleStatus != null and saleStatus != ''">
+			AND sale_status = #{saleStatus}
+		</if>
+
+		<if test="premiumAmount != null">
+			AND premium_amount = #{premiumAmount}
+		</if>
+
+		<if test="insuranceAmount != null">
+			AND insurance_amount = #{insuranceAmount}
+		</if>
+
+		<if test="insuranceTerm != null">
+			AND insurance_term = #{insuranceTerm}
+		</if>
+
+
+		ORDER BY product_id
+
+	</select>
+</mapper>

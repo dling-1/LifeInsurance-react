@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+	<div th:fragment="fragment">
+
+		<script th:inline="javascript">
+			/*<![CDATA[*/
+			const productList = /*[[${productList}]]*/[];
+			/*]]>*/
+		</script>
+
+		<script>
+			let detailIndex = 0;
+
+			let totalPremium = 0;   // ★ 合計保険料
+			function validateBeforeSubmit() {
+				if (detailIndex === 0) {
+					alert("商品を1件以上追加してください");
+					return false;
+				}
+				return true;
+			}
+
+			function addProduct() {
+
+				const productId = document.getElementById("productSelect").value;
+				if (!productId) {
+					alert("商品を選択してください");
+					return;
+				}
+
+				// productList から商品を取得
+				const product = productList.find(p => p.productId == productId);
+				if (!product) {
+					alert("商品が見つかりません");
+					return;
+				}
+
+
+
+				// 保険料を加算
+				totalPremium += product.premiumAmount;
+				updatePremium();
+
+				// 表示行を追加
+				const tbody = document.getElementById("productTableBody");
+
+				const tr = document.createElement("tr");
+				tr.innerHTML = `
+		        <td>${product.productId}</td>
+		        <td>${product.productName}</td>
+		        <td>${product.productType}</td>
+		        <td>${product.insuranceTerm}</td>
+				<td>${product.premiumAmount.toLocaleString()}</td>
+				<td>${product.insuranceAmount.toLocaleString()}</td>
+				<td>${product.saleStatus}</td>
+		        <td>
+		            <button type="button" class="btn btn-danger btn-sm"
+		                    onclick="removeProduct(this, ${product.premiumAmount})">
+		                削除
+		            </button>
+		        </td>
+
+		        <!-- hidden：申込詳細用 -->
+		        <input type="hidden"
+		               name="detailList[${detailIndex}].product.productId"
+		               value="${product.productId}">
+		    `;
+
+				tbody.appendChild(tr);
+				detailIndex++;
+			}
+
+			//削除時に保険料を減算する関数を追加 
+			function removeProduct(button, premiumAmount) {
+				totalPremium -= premiumAmount;
+				updatePremium();
+				button.closest('tr').remove();
+				detailIndex--; // ★ これも重要
+			}
+
+			//保険料表示更新用関数
+			function updatePremium() {
+				document.getElementById("totalPremium").value =
+					totalPremium.toLocaleString();
+			}
+
+		</script>
+
+		<div class="container-fluid">
+			<form th:action="@{/application/create}" th:object="${applicationForm}" method="post"
+				onsubmit="return validateBeforeSubmit();">
+
+				<div class="text-danger mb-2" th:if="${#fields.hasGlobalErrors()}"
+					th:each="err : ${#fields.globalErrors()}" th:text="${err}">
+				</div>
+				<!-- 申込 -->
+				<div class="card">
+					<div class="card-header bg-primary text-white">
+						新規申込
+					</div>
+
+					<div class="card-body">
+
+						<!-- 会員直申込 -->
+						<div class="row mb-3" th:if="${selectedCustomer}">
+							<label class="col-2 col-form-label">会員名</label>
+							<div class="col-4">
+								<input type="text" class="form-control"
+									th:value="${applicationForm.customer.customerName}" readonly>
+							</div>
+
+							<label class="col-2 col-form-label">支払方法</label>
+							<div class="col-4">
+								<select class="form-select" th:field="*{paymentMethod}"
+									th:classappend="${#fields.hasErrors('paymentMethod')} ? 'is-invalid'">
+									<option value="">選択してください</option>
+									<option value="クレジットカード">クレジットカード</option>
+									<option value="銀行振込">銀行振込</option>
+									<option value="現金">現金</option>
+								</select>
+								<div class="invalid-feedback" th:errors="*{paymentMethod}"></div>
+							</div>
+
+
+						</div>
+
+						<input type="hidden" th:if="${selectedCustomer}" th:field="*{customer.customerId}">
+
+						<!-- 顧客選択 -->
+						<div class="row mb-3" th:if="${!selectedCustomer}">
+							<label class="col-2 col-form-label">顧客</label>
+							<div class="col-4">
+								<select class="form-select" th:field="*{customer.customerId}"
+									th:classappend="${#fields.hasErrors('customer')} ? 'is-invalid'">
+									<option value="">選択してください</option>
+									<option th:each="c : ${customerList}" th:value="${c.customerId}"
+										th:text="${c.customerName}">
+									</option>
+								</select>
+								<div class="invalid-feedback" th:errors="*{customer}"></div>
+							</div>
+
+							<!-- 支払方法 -->
+							<label class="col-2 col-form-label">支払方法</label>
+							<div class="col-4">
+								<select class="form-select" th:field="*{paymentMethod}"
+									th:classappend="${#fields.hasErrors('paymentMethod')} ? 'is-invalid'">
+									<option value="">選択してください</option>
+									<option value="クレジットカード">クレジットカード</option>
+									<option value="銀行振込">銀行振込</option>
+									<option value="現金">現金</option>
+								</select>
+								<div class="invalid-feedback" th:errors="*{paymentMethod}"></div>
+							</div>
+
+						</div>
+
+						<!-- 申込日・ステータス -->
+						<div class="row mb-3">
+							<label class="col-2 col-form-label">申込日</label>
+							<div class="col-4">
+								<input type="date" class="form-control" th:field="*{appliedDate}"
+									th:classappend="${#fields.hasErrors('appliedDate')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:errors="*{appliedDate}"></div>
+							</div>
+
+							<label class="col-2 col-form-label">申込ステータス</label>
+							<div class="col-4">
+								<select class="form-select" th:field="*{applicationStatus}"
+									th:classappend="${#fields.hasErrors('applicationStatus')} ? 'is-invalid'">
+									<option value="">選択してください</option>
+									<option value="新規">新規</option>
+								</select>
+								<div class="invalid-feedback" th:errors="*{applicationStatus}"></div>
+							</div>
+						</div>
+
+						<!-- 商品 -->
+						<div class="row mb-3">
+							<label class="col-2 col-form-label">保険商品</label>
+							<div class="col-4">
+								<div class="input-group">
+									<select class="form-select" id="productSelect">
+										<option value="">選択してください</option>
+										<option th:each="p : ${productList}" th:value="${p.productId}"
+											th:text="${p.productName}">
+										</option>
+									</select>
+									<button type="button" class="btn btn-primary btn-sm" onclick="addProduct()">
+										追加
+									</button>
+								</div>
+							</div>
+
+							<label class="col-2 col-form-label">保険料</label>
+							<div class="col-4">
+								<input type="text" class="form-control text-danger" id="totalPremium" readonly>
+							</div>
+						</div>
+
+						<!-- ボタン -->
+						<div class="row mt-4">
+							<div class="col text-end">
+								<button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 me-2">
+									登録
+								</button>
+								<button type="button" class="btn btn-secondary btn-sm rounded-pill px-4"
+									onclick="history.back()">
+									戻る
+								</button>
+							</div>
+						</div>
+
+					</div>
+				</div>
+				<!--		</div>-->
+				<br>
+				<!-- 一覧 -->
+				<div class="card">
+					<div class="card-header bg-primary text-white">
+						商品情報一覧
+					</div>
+					<div class="card-body">
+						<table class="table table-bordered table-hover">
+							<thead class="table-light">
+								<tr>
+									<th>商品ID</th>
+									<th>商品名</th>
+									<th>保険種類</th>
+									<th>保険期間（年）</th>
+									<th>保険料</th>
+									<th>保険金額</th>
+									<th>販売ステータス</th>
+									<th></th>
+								</tr>
+							</thead>
+							<tbody id="productTableBody">
+							</tbody>
+						</table>
+					</div>
+
+				</div>
+			</form>
+		</div>
+
+
+</body>
+
+</html>

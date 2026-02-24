@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>生命保険管理システム プレゼンテーション資料</title>
+  <style>
+    body { font-family: 'Meiryo', 'Yu Gothic', sans-serif; background: #f8f8f8; color: #222; }
+    .slide { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #ccc; margin: 40px auto; padding: 40px 60px; max-width: 800px; }
+    h1, h2 { color: #2a4d7a; }
+    ul, ol { margin-left: 1.5em; }
+    .notes { color: #888; font-size: 0.95em; margin-top: 1em; }
+    .slide:not(:first-child) { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <h1>生命保険管理システム</h1>
+    <h2>学習用サンプルアプリケーション</h2>
+    <div class="notes">本システムはSpring Boot＋MyBatisを用いた学習用Webアプリです。設計・機能・デモ・改善案を簡単に紹介します。</div>
+  </div>
+  <div class="slide">
+    <h2>目的・対象</h2>
+    <ul>
+      <li>目的：システム設計・データフロー・実行方法の理解</li>
+      <li>対象：Java/Spring Boot/MyBatisの学習者</li>
+    </ul>
+    <div class="notes">実際の業務システムを想定した構成で、実践的な学習ができます。</div>
+  </div>
+  <div class="slide">
+    <h2>全体構成</h2>
+    <ul>
+      <li>Spring Boot（Web）＋MyBatis＋Thymeleaf＋MySQL</li>
+      <li>MVC構成：Controller→Service→Mapper→DB</li>
+    </ul>
+    <div class="notes">コントローラでリクエスト受付、サービスで業務処理、マッパーでDBアクセス、Thymeleafで画面描画。</div>
+  </div>
+  <div class="slide">
+    <h2>主な構成要素</h2>
+    <ul>
+      <li>Controller：Application, Contract, Customer, Product, Login</li>
+      <li>Service：各ドメインの業務ロジック</li>
+      <li>Mapper：MyBatisによるSQLマッピング</li>
+      <li>Templates：Thymeleafによる画面</li>
+    </ul>
+    <h3>各機能の概要</h3>
+    <ul>
+      <li><b>Login（認証）</b>：ユーザー認証とセッション管理を担当します。ログイン画面でID・パスワード認証を行い、認証後はセッションでユーザー情報を保持します。</li>
+      <li><b>Customer（顧客）</b>：顧客情報の新規登録・編集・検索・詳細表示・削除を管理します。顧客ごとに契約や申込情報と紐付けられます。</li>
+      <li><b>Product（商品）</b>：保険商品の登録・編集・検索・詳細表示・削除を行います。商品ごとに保険の種類や条件を管理します。</li>
+      <li><b>Application（申込）</b>：保険申込情報の登録・編集・検索・詳細表示・削除を管理します。顧客・商品と紐付けて申込内容を記録します。</li>
+      <li><b>Contract（契約）</b>：申込から契約への変換、契約情報の登録・編集・検索・詳細表示・削除を行います。契約成立後の情報管理や履歴参照が可能です。</li>
+    </ul>
+    <div class="notes">画面→コントローラ→サービス→マッパー→DB→画面の流れを意識。</div>
+  </div>
+  <div class="slide">
+    <h2>ドメインモデル</h2>
+    <ul>
+      <li>顧客（Customer）、商品（Product）、申込（Application）、契約（Contract）、担当者（Staff）</li>
+      <li>関連：申込→契約、顧客⇔契約</li>
+    </ul>
+    <div class="notes">主要なエンティティとその関係性を簡単に説明。</div>
+  </div>
+  <div class="slide">
+    <h2>代表的な業務フロー</h2>
+    <ul>
+      <li>例：契約作成</li>
+      <li>画面入力→ContractController→ContractService→ContractMapper→DB→詳細画面</li>
+    </ul>
+    <div class="notes">入力バリデーションやトランザクション制御もサービス層で実装。</div>
+  </div>
+  <div class="slide">
+    <h2>認証・セッション管理</h2>
+    <ul>
+      <li>LoginController＋AuthFilterで認証</li>
+      <li>application.propertiesでセッション管理（Cookie）</li>
+    </ul>
+    <div class="notes">ログイン必須画面はフィルターで保護。</div>
+  </div>
+  <div class="slide">
+    <h2>ローカル実行手順</h2>
+    <ol>
+      <li>JDK・Maven・MySQL（insuranceスキーマ）準備</li>
+      <li>application.propertiesでDB設定</li>
+      <li>mvn spring-boot:run またはIDEで起動</li>
+      <li>ブラウザで http://localhost:8080 にアクセス</li>
+    </ol>
+    <div class="notes">テーブルがなければDDLを実行。MyBatisのXMLマッパーがSQLを管理。</div>
+  </div>
+  <div class="slide">
+    <h2>デモ例（2～3分）</h2>
+    <ul>
+      <li>ログイン</li>
+      <li>顧客・商品登録</li>
+      <li>申込作成→契約化→詳細表示</li>
+    </ul>
+    <div class="notes">事前にサンプルデータを用意しておくとスムーズ。</div>
+  </div>
+  <div class="slide">
+    <h2>課題・改善案</h2>
+    <ul>
+      <li>テスト追加</li>
+      <li>バリデーション・エラーハンドリング強化</li>
+      <li>権限管理、REST API、ページング、DTO導入</li>
+    </ul>
+    <div class="notes">サービス層のトランザクションやDTO分離も今後の課題。</div>
+  </div>
+  <div class="slide">
+    <h2>まとめ・次のステップ</h2>
+    <ul>
+      <li>PPTX化、デモ台本、機能追加などご要望に応じて対応可能</li>
+    </ul>
+    <div class="notes">ご希望があればご指示ください。</div>
+  </div>
+</body>
+</html>
