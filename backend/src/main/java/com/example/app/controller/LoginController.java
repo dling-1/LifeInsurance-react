@@ -29,7 +29,8 @@ public class LoginController {
 	public String LoginShow(Model model) {
 		model.addAttribute("staff", new Staff());
 		return "login";
-
+     
+		
 	}
 
 	@PostMapping("/auth")
@@ -45,7 +46,7 @@ public class LoginController {
 			redirectAttributes.addFlashAttribute("staff", staff);
 
 			return "redirect:/login/show";
-  
+
 		}
 		String loginId = staff.getLoginId();
 		String loginPass = staff.getPassword();
