@@ -10,6 +10,12 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/" element={<Layout />}>
+          <Route path="customer" element={<CustomerSearch />} />
+          <Route path="customer/create" element={<CustomerCreate />} />
+          <Route path="customer/:id" element={<CustomerDetail />} />
+          <Route path="customer/:id/edit" element={<CustomerEdit />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );
