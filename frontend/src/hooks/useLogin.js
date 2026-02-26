@@ -17,6 +17,7 @@ queryClient.setQueryData(["me"], user);
 // エラーメッセージの設定
 let apiError = "";
 if (isError) {
+     console.log(error);
 apiError = "ログインに失敗しました（しばらく経ってから再度お試しください）";
 if (error?.response?.status === 401) {
 apiError = "ログインID またはパスワードが正しくありません";
