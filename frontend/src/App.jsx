@@ -1,5 +1,8 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./components/Login";
+import Layout from "./components/Layout";
+import CustomerList from "./pages/Customer/CustomerList";
+
 function Home() {
   return <h1>ホーム画面</h1>;
 }
@@ -8,13 +11,14 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/home" element={<Home />} />
+        {/* 初期アクセスはログインへ */}
+        <Route path="/" element={<Navigate to="/login" />} />
+
+        <Route path="/login" element={<Login />} />
+
         <Route path="/" element={<Layout />}>
-          <Route path="customer" element={<CustomerSearch />} />
-          <Route path="customer/create" element={<CustomerCreate />} />
-          <Route path="customer/:id" element={<CustomerDetail />} />
-          <Route path="customer/:id/edit" element={<CustomerEdit />} />
+          <Route path="home" element={<Home />} />
+          <Route path="customers" element={<CustomerList />} />
         </Route>
       </Routes>
     </BrowserRouter>
