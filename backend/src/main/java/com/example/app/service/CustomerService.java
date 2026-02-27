@@ -12,9 +12,9 @@ public interface CustomerService {
 
 	    Customer findById(Integer customerId);
 
-	    void register(Customer customer);
+	    Customer register(Customer customer);
 
-	    void update(Customer customer);
+	    Customer update(Customer customer);
 
 	    void deleteById(Integer customerId);
 	
