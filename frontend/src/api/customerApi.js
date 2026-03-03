@@ -1,11 +1,17 @@
-import axios from "axios";
+import axiosClient from "./axiosClient";
 
-const API_URL = "http://localhost:8080/api/customers";
+const customerApi = {
+  getCustomers: (params) => axiosClient.get("/customers", { params }),
 
-export const createCustomer = (data) => axios.post(API_URL, data);
+  searchCustomers: (params) => axiosClient.get("/customers/search", { params }),
+  
+  getCustomerById: (id) => axiosClient.get(`/customers/${id}`),
 
-export const deleteCustomer = (id) => axios.delete(`${API_URL}/${id}`);
+  createCustomer: (data) => axiosClient.post("/customers", data),
 
-export const updateCustomer = (id, data) => axios.put(`${API_URL}/${id}`, data);
+  updateCustomer: (id, data) => axiosClient.put(`/customers/${id}`, data),
 
-export const getCustomers = (params) => axios.get(API_URL, { params });
+  deleteCustomer: (id) => axiosClient.delete(`/customers/${id}`),
+};
+
+export default customerApi;
