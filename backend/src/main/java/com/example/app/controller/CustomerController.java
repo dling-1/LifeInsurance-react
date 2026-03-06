@@ -119,7 +119,9 @@ public class CustomerController {
             return ResponseEntity.status(401).build(); // 401 Unauthorized
         }
 
-        customer.getStaff().setStaffId(loginStaff.getStaffId());
+        Staff staff = new Staff();
+        staff.setStaffId(loginStaff.getStaffId());
+        customer.setStaff(staff);
 
         Customer saved = customerService.register(customer);
 
