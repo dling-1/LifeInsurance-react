@@ -50,7 +50,7 @@ export default function CustomerDetail() {
 
             <button
               className="btn btn-secondary"
-              onClick={() => navigate("/customer")}
+              onClick={() => navigate("/customers")}
             >
               一覧へ戻る
             </button>

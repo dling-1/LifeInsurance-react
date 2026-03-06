@@ -5,6 +5,8 @@ import CustomerList from "./pages/Customer/CustomerList";
 import CustomerPage from "./pages/Customer/CustomerPage";
 import CustomerDetail from "./pages/Customer/CustomerDetail";
 import CustomerEdit from "./pages/Customer/CustomerEdit";
+import ProductCreate from "./pages/Product/ProductCreate";
+import CustomerCreate from "./pages/Customer/CustomerCreate";
 
 function Home() {
   return <h1>ホーム画面</h1>;
@@ -24,6 +26,10 @@ export default function App() {
           <Route path="customers" element={<CustomerPage />} />
           <Route path="/customer/:id" element={<CustomerDetail />} />
           <Route path="/customer/:id/edit" element={<CustomerEdit />} />
+          <Route path="/customer/create" element={<CustomerCreate />} />
+
+          {/* 商品登録は後で実装するので、先にルートだけ作っておく */}
+          <Route path="/product/create" element={<ProductCreate />} />
         </Route>
       </Routes>
     </BrowserRouter>

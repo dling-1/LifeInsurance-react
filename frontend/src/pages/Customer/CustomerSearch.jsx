@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
-
+import { useNavigate } from "react-router-dom";
 export default function CustomerSearch({ onSearch }) {
+const navigate = useNavigate();
+
   const [form, setForm] = useState({
     customerName: "",
     customerId: "",
@@ -150,7 +151,7 @@ export default function CustomerSearch({ onSearch }) {
             <button
               type="button"
               className="btn btn-success"
-              onClick={() => Navigate("/customer/create")}
+              onClick={() => navigate("/customer/create")}
             >
               新規会員登録
             </button>
