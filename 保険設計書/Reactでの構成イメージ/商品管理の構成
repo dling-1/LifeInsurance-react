@@ -1,0 +1,21 @@
+src
+ ├ api
+ │   ├ axiosClient.js
+ │   └ productApi.js
+ │
+ ├ pages
+ │   ├ ProductList.jsx
+ │   ├ ProductCreate.jsx
+ │   └ ProductDetail.jsx
+ │
+ ├ components
+ │   └ ProductTable.jsx
+ │
+ ├ hooks
+ │   └ useProducts.js
+ │
+ ├ router
+ │   └ AppRouter.jsx
+ │
+ ├ App.jsx
+ └ main.jsx
