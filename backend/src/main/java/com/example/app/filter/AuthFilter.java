@@ -22,6 +22,7 @@ public class AuthFilter implements Filter {
 		HttpSession session = req.getSession();
 		if (session == null || session.getAttribute("loginname") == null) {
 			res.sendRedirect("/login/show");
+			System.out.println("ログインしていません");
 			return;
 		}
 		chain.doFilter(request, response);

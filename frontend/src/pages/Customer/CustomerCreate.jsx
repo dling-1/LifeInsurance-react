@@ -18,35 +18,64 @@ export default function CustomerCreate() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-   setForm((prev) => ({
-     ...prev,
-     [name]: value,
-   }));
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleSubmit = async () => {
+    // フロント側バリデーション（バックエンドの必須チェックと合わせる）
+    if (!form.customerName.trim()) {
+      alert("氏名は必須です");
+      return;
+    }
+    if (!form.customerNameKana.trim()) {
+      alert("氏名（カナ）は必須です");
+      return;
+    }
+    if (!form.phoneNumber.trim()) {
+      alert("電話番号は必須です");
+      return;
+    }
+    if (!form.address.trim()) {
+      alert("住所は必須です");
+      return;
+    }
     if (!form.birthday) {
       alert("生年月日を入力してください");
       return;
     }
+
     try {
       const requestData = {
         customerName: form.customerName,
         customerNameKana: form.customerNameKana,
+        // Java の LocalDate（ISO 形式 yyyy-MM-dd）にそのまま渡す
         birthday: form.birthday,
         phoneNumber: form.phoneNumber,
         email: form.email,
         address: form.address,
         sex: form.sex,
       };
-       console.log("送信データ", requestData);
+      console.log("送信データ", requestData);
 
       await customerApi.createCustomer(requestData);
 
       alert("登録しました");
       navigate("/customers");
     } catch (e) {
-      console.error(e.response?.data);
+      //alert(e);
+      // 401 の場合はセッション切れ（未ログイン）なので、
+      // axios のインターセプターがログイン画面へリダイレクトする。
+      // ここでは「登録失敗」は表示しない。
+      if (e.response?.status === 401) {
+        alert("再ログインが必要です");
+        console.warn("未ログインまたはセッション切れのため、再ログインが必要です。");
+        return;
+      }
+
+      console.error(e.response?.data || e);
       alert("登録失敗");
     }
   };

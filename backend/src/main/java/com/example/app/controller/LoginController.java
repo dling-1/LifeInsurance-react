@@ -18,12 +18,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/auth")
-
 public class LoginController {
+
 	private final StaffService service;
 
 	@PostMapping("/login")
-	public ResponseEntity<Staff> login(@RequestBody Staff staff) {
+	public ResponseEntity<Staff> login(@RequestBody Staff staff, HttpSession session) {
 
 		String loginId = staff.getLoginId();
 		String loginPass = staff.getPassword();
@@ -33,9 +33,11 @@ public class LoginController {
 		if (staffInfo == null ||
 				!BCrypt.checkpw(loginPass, staffInfo.getPassword())) {
 
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-					.build();
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
+
+		// 認証成功時にセッションへログインユーザーを保存
+		session.setAttribute("loginname", staffInfo);
 
 		return ResponseEntity.ok(staffInfo);
 	}
