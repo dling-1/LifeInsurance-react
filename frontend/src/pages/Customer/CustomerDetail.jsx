@@ -23,8 +23,8 @@ export default function CustomerDetail() {
             <DetailRow label="氏名" value={customer.customerName} />
             <DetailRow label="メールアドレス" value={customer.email} />
 
-            <DetailRow label="氏名（カナ）" value={customer.customerKana} />
-            <DetailRow label="性別" value={customer.gender} />
+            <DetailRow label="氏名（カナ）" value={customer.customerNameKana} />
+            <DetailRow label="性別" value={customer.sex} />
 
             <DetailRow label="電話番号" value={customer.phoneNumber} />
             <DetailRow label="担当者" value={customer.staff?.staffName} />

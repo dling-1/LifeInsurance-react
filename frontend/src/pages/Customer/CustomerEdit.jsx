@@ -53,8 +53,8 @@ export default function CustomerEdit() {
 
             <InputRow
               label="氏名（カナ）"
-              name="customerKana"
-              value={form.customerKana || ""}
+              name="customerNameKana"
+              value={form.customerNameKana || ""}
               onChange={handleChange}
             />
 
