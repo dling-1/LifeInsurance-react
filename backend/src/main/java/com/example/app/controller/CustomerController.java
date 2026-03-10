@@ -116,7 +116,6 @@ public class CustomerController {
         Staff loginStaff = (Staff) session.getAttribute("loginname");
 
         if (loginStaff == null) {
-            System.out.println("ログインしていません");
             return ResponseEntity.status(401).build(); // 401 Unauthorized
         }
 

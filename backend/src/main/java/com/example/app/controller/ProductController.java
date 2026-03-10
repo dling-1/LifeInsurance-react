@@ -1,197 +1,167 @@
 package com.example.app.controller;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.example.app.common.AppConstants;
 import com.example.app.domain.Product;
 import com.example.app.domain.Staff;
 import com.example.app.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
 
-@Controller
+@RestController
 @RequiredArgsConstructor
-@RequestMapping("/product")
+@RequestMapping("/api/products")
 public class ProductController {
-	private final ProductService productService;
-	private final HttpSession session;
 
-	/* =====================
-	 * 一覧画面表示
-	 * ===================== */
-	@GetMapping("/showSearch")
-	public String search(Model model) {
+    private final ProductService productService;
+    private final HttpSession session;
 
-		model.addAttribute("function", "product");
-		List<Product> productList = productService.findAll();
-		model.addAttribute("productList", productList);
-		return "layout/base";
-	}
+    /* =====================
+     * 商品一覧
+     * ===================== */
+    @GetMapping
+    public ResponseEntity <List<Product>> findAll() {
 
-	/* =====================
-	 * 検索条件
-	 * ===================== */
-	@PostMapping("/search")
-	public String search(
-			@RequestParam(required = false) Integer productId,
-			@RequestParam(required = false) String productName,
-			@RequestParam(required = false) String productType,
-			@RequestParam(required = false) Integer insuranceTerm,
-			@RequestParam(required = false) Integer premiumAmount,
-			@RequestParam(required = false) Integer insuranceAmount,
-			@RequestParam(required = false) String saleStatus,
-			Model model) {
-		// 検索条件を保持（★ここがポイント）
-		model.addAttribute("productId", productId);
-		model.addAttribute("productName", productName);
-		model.addAttribute("productType", productType);
-		model.addAttribute("premiumAmount", premiumAmount);
-		model.addAttribute("insuranceAmount", insuranceAmount);
-		model.addAttribute("saleStatus", saleStatus);
-		model.addAttribute("insuranceTerm", insuranceTerm);
+        List<Product> productList = productService.findAll();
 
-		//		 すべて未入力の場合は検索しない
-		if (productId == null &&
-				(productName == null || productName.isBlank()) &&
-				(productType == null || productType.isBlank())
-				&& insuranceTerm == null
-				&& premiumAmount == null
-				&& insuranceAmount == null
-				&& (saleStatus == null || saleStatus.isBlank())) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(productList);
+    }
 
-			//			model.addAttribute("customerList", List.of());
-			model.addAttribute("errorMessage", "検索条件を1つ以上入力してください。");
-			model.addAttribute("function", "product");
-			return "layout/base";
-		}
+    /* =====================
+     * 商品検索
+     * ===================== */
+    @PostMapping("/search")
+    public ResponseEntity<?> search(@RequestBody Map<String,Object> params) {
 
-		Map<String, Object> params = new HashMap<>();
-		params.put("productId", productId);
-		params.put("productName", productName);
-		params.put("productType", productType);
-		params.put("premiumAmount", premiumAmount);
-		params.put("insuranceAmount", insuranceAmount);
-		params.put("insuranceTerm", insuranceTerm);
-		params.put("saleStatus", saleStatus);
+        if(params == null || params.isEmpty()){
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("検索条件を入力してください");
+        }
 
-		List<Product> productList = productService.search(params);
+        List<Product> productList = productService.search(params);
 
-		// 検索結果が0件の場合
-		if (productList == null || productList.isEmpty()) {
-			model.addAttribute("message", "該当する商品情報はありません。");
-		}
+        if(productList == null || productList.isEmpty()){
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body("該当する商品情報はありません");
+        }
 
-		model.addAttribute("productList", productList);
-		model.addAttribute("function", "product");
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(productList);
+    }
 
-		return "layout/base";
-	}
+    /* =====================
+     * 商品詳細
+     * ===================== */
+    @GetMapping("/{id}")
+    public ResponseEntity<Product> detail(@PathVariable Integer id){
 
-	/** 新規登録画面 */
-	@GetMapping("/create")
-	public String createForm(Model model) {
-		model.addAttribute("product", new Product());
-		model.addAttribute("function", "product_create");
-		return AppConstants.LAYOUT_BASE;
-	}
+        Product product = productService.findById(id);
 
-	/** 新規登録処理 */
-	@PostMapping("/create")
-	public String create(
-			@Valid Product product,
-			Errors errors,
-			RedirectAttributes redirectAttributes,
-			Model model) {
+        if(product == null){
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .build();
+        }
 
-		if (errors.hasErrors()) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(product);
+    }
 
-			model.addAttribute("function", "product_create");
+    /* =====================
+     * 商品登録
+     * ===================== */
+    @PostMapping
+    public ResponseEntity<Product> create(
+            @Valid @RequestBody Product product,
+            Errors errors){
 
-			return AppConstants.LAYOUT_BASE;
-		}
+        if(errors.hasErrors()){
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .build();
+        }
 
-		Staff loginUser = (Staff) session.getAttribute("loginname");
-		productService.create(product, loginUser.getLoginId());
+        Staff loginUser = (Staff) session.getAttribute("loginname");
 
-		redirectAttributes.addFlashAttribute("message", "商品を登録しました");
-		return "redirect:/product/showSearch";
+        if(loginUser == null){
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
 
-	}
+        productService.create(product, loginUser.getLoginId());
 
-	/* =====================
-	* 詳細画面
-	* ===================== */
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .build();
+    }
 
-	@GetMapping("/detail/{id}")
-	public String detail(@PathVariable Integer id, Model model) {
-		Product product = productService.findById(id);
-		model.addAttribute("product", product);
-		model.addAttribute("function", "product_detail");
+    /* =====================
+     * 商品更新
+     * ===================== */
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(
+            @PathVariable Integer id,
+            @RequestBody Product product){
 
-		return AppConstants.LAYOUT_BASE;
-	}
+        Product exist = productService.findById(id);
 
-	/* =====================
-	 * 編集画面
-	 * ===================== */
-	@GetMapping("/{id}/edit")
-	public String editForm(@PathVariable("id") Integer id,
-			Model model) {
-		model.addAttribute("product", productService.findById(id));
-		model.addAttribute("function", "product_edit");
-		return AppConstants.LAYOUT_BASE;
-	}
+        if(exist == null){
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body("更新対象の商品がありません");
+        }
 
-	/* =====================
-	 * 更新処理
-	 * ===================== */
-	@PostMapping("/update")
-	public String update(@ModelAttribute Product product) {
+        product.setProductId(id);
 
-		//    	if (customer.getStaff() == null) {
-		//            Staff staff = new Staff();
-		//            staff.setStaffId(
-		//                ((Staff) session.getAttribute("loginname")).getStaffId()
-		//            );
-		//            customer.setStaff(staff);
-		//        }
-		productService.update(product, null);
-		return "redirect:/product/detail/" + product.getProductId();
-	}
+        productService.update(product,null);
 
-	/* =====================
-	 * 削除処理（GET）
-	 * ===================== */
-	@GetMapping("/{id}/delete")
-	public String delete(@PathVariable("id") Integer id,
-			RedirectAttributes redirectAttributes) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body("商品を更新しました");
+    }
 
-		try {
-			productService.delete(id);
-			redirectAttributes.addFlashAttribute(
-					"message", "商品情報を削除しました。");
-			return "redirect:/product/showSearch";
-		} catch (RuntimeException e) {
-			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-			return "redirect:/product/detail/" + id;
-		}
+    /* =====================
+     * 商品削除
+     * ===================== */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable Integer id){
 
-	}
+        try{
 
+            productService.delete(id);
+
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body("商品情報を削除しました");
+
+        }catch(RuntimeException e){
+
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+        }
+    }
 }
