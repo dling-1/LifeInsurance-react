@@ -1,21 +1,12 @@
-src
- ├ api
- │   ├ axiosClient.js
- │   └ productApi.js
- │
- ├ pages
- │   ├ ProductList.jsx
- │   ├ ProductCreate.jsx
- │   └ ProductDetail.jsx
- │
- ├ components
- │   └ ProductTable.jsx
- │
- ├ hooks
- │   └ useProducts.js
- │
- ├ router
- │   └ AppRouter.jsx
- │
- ├ App.jsx
- └ main.jsx
+api/
+   productApi.js
+
+hooks/
+   useProducts.js   ← 商品一覧
+   useProduct.js    ← 商品詳細
+
+pages/
+   Product/
+       ProductPage.jsx
+       ProductSearch.jsx
+       ProductList.jsx
