@@ -49,12 +49,12 @@ public class ProductController {
      * 商品検索
      * ===================== */
     @PostMapping("/search")
-    public ResponseEntity<?> search(@RequestBody Map<String,Object> params) {
+    public ResponseEntity<List<Product>> search(@RequestBody Map<String,Object> params) {
 
         if(params == null || params.isEmpty()){
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body("検索条件を入力してください");
+                    .build();
         }
 
         List<Product> productList = productService.search(params);
@@ -62,7 +62,7 @@ public class ProductController {
         if(productList == null || productList.isEmpty()){
             return ResponseEntity
                     .status(HttpStatus.NOT_FOUND)
-                    .body("該当する商品情報はありません");
+                    .build();
         }
 
         return ResponseEntity
