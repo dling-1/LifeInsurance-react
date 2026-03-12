@@ -1,4 +1,8 @@
+import { useNavigate } from "react-router-dom";
+
 export default function ProductList({ products = [] }) {
+
+  const navigate = useNavigate();
   return (
     <div className="card">
       <div className="card-header bg-primary text-white">商品情報一覧</div>
@@ -30,7 +34,12 @@ export default function ProductList({ products = [] }) {
                 <td>{p.saleStatus}</td>
 
                 <td>
-                  <button className="btn btn-primary btn-sm">詳細</button>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => navigate(`/products/${p.productId}`)}
+                  >
+                    詳細
+                  </button>
                 </td>
               </tr>
             ))}

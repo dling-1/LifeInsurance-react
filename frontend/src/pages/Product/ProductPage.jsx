@@ -10,7 +10,7 @@ export default function ProductPage() {
 
   const { data: products = [], isLoading } = useProducts(search, page);
 
-  // 🔍 検索ボタン押下
+  // 検索ボタン押下
   const handleSearch = (params) => {
     setPage(0); // ページリセット
     setSearch(params);

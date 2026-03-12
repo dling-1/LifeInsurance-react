@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function ProductSearch({ onSearch }) {
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({
     productName: "",
     productType: "",
@@ -22,9 +25,16 @@ export default function ProductSearch({ onSearch }) {
   };
 
   const handleReset = () => {
-    const empty = {};
+    const empty = {
+      productName: "",
+      productType: "",
+      productId: "",
+      premiumAmount: "",
+      insuranceTerm: "",
+      saleStatus: "",
+    };
     setForm(empty);
-    onSearch(empty);
+    onSearch({});
   };
 
   return (
@@ -111,7 +121,13 @@ export default function ProductSearch({ onSearch }) {
             検索
           </button>
 
-          <button className="btn btn-success">商品登録</button>
+          <button
+            type="button"
+            className="btn btn-success"
+            onClick={() => navigate("/products/create")}
+          >
+            新規商品登録
+          </button>
         </div>
       </div>
     </div>
