@@ -2,6 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useCustomer } from "../../hooks/useCustomer";
 import { useState, useEffect } from "react";
 import customerApi from "../../api/customerApi";
+import InputRow from "../../components/Form/InputRow";
 
 export default function CustomerEdit() {
   const { id } = useParams();
@@ -102,21 +103,4 @@ export default function CustomerEdit() {
   );
 }
 
-function InputRow({ label, name, value, onChange, disabled }) {
-  return (
-    <div className="col-md-6">
-      <div className="row mb-3 align-items-center">
-        <label className="col-sm-4 col-form-label">{label}</label>
-        <div className="col-sm-8">
-          <input
-            name={name}
-            value={value}
-            onChange={onChange}
-            className="form-control"
-            disabled={disabled}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
+

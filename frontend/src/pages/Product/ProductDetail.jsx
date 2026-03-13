@@ -1,10 +1,24 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useProduct } from "../../hooks/useProduct";
+import { useDeleteProduct } from "../../hooks/useDeleteProduct";
 
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const deleteProduct = useDeleteProduct();
+const handleDelete = async () => {
+  if (!window.confirm("この商品を削除しますか？")) return;
 
+  try {
+    await deleteProduct.mutateAsync(id);
+
+    alert("削除しました");
+
+    navigate("/products");
+  } catch (error) {
+    alert("削除失敗");
+  }
+};
   const { data: product, isLoading } = useProduct(id);
 
   if (isLoading) return <div className="p-4">読み込み中...</div>;
@@ -31,19 +45,13 @@ export default function ProductDetail() {
           </div>
 
           <div className="d-flex justify-content-end gap-2 mt-4">
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate(`/products/${id}/edit`)}
-            >
-              編集
-            </button>
+            <button className="btn btn-primary"
+              onClick={() => navigate(`/products/${id}/edit`)} > 編集 </button>
 
-            <button
-              className="btn btn-secondary"
-              onClick={() => navigate("/products")}
-            >
-              一覧へ戻る
-            </button>
+            <button className="btn btn-danger" onClick={handleDelete}>削除</button>
+
+            <button className="btn btn-secondary" onClick={() => navigate("/products")}
+            >  一覧へ戻る </button>
           </div>
         </div>
       </div>

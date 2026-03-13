@@ -10,7 +10,7 @@ export function useCustomers(search, page) {
 
     queryFn: async () => {
       if (hasSearch) {
-        // 🔍 検索あり
+        //  検索あり
         const res = await customerApi.searchCustomers({
           ...search,
           page,
@@ -18,7 +18,7 @@ export function useCustomers(search, page) {
         });
         return res.data;
       } else {
-        // 📋 一覧
+        //  一覧
         const res = await customerApi.getCustomers({
           page,
           size: 5,

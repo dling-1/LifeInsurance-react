@@ -1,9 +1,25 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useCustomer } from "../../hooks/useCustomer";
+import { useDeleteCustomer } from "../../hooks/useDeleteCustomer";
 
 export default function CustomerDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const  deleteCustomer  = useDeleteCustomer();
+
+const handleDelete = async () => {
+  if (!window.confirm("この会員を削除しますか？")) return;
+
+  try {
+    await deleteCustomer.mutateAsync(id);
+
+    alert("削除しました");
+
+    navigate("/customers");
+  } catch (error) {
+    alert("削除失敗");
+  }
+};
 
   const { data: customer, isLoading } = useCustomer(id);
 
@@ -46,6 +62,9 @@ export default function CustomerDetail() {
               onClick={() => navigate(`/customer/${id}/edit`)}
             >
               編集
+            </button>
+            <button className="btn btn-danger" onClick={handleDelete}>
+              削除
             </button>
 
             <button
