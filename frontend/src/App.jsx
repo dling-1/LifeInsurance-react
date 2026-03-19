@@ -10,6 +10,8 @@ import CustomerCreate from "./pages/Customer/CustomerCreate";
 import ProductPage from "./pages/Product/ProductPage";
 import ProductDetail from "./pages/Product/ProductDetail";
 import ProductEdit from "./pages/Product/ProductEdit";
+import ApplicationPage from "./pages/Applicationss/ApplicationPage";
+import ApplicationDetail from "./pages/Applicationss/ApplicationDetail";
 
 function Home() {
   return <h1>ホーム画面</h1>;
@@ -36,6 +38,11 @@ export default function App() {
           <Route path="/products/create" element={<ProductCreate />} />
           <Route path="/products/:id" element={<ProductDetail />} />
           <Route path="/products/:id/edit" element={<ProductEdit />} />
+
+          {/* 申込関連のルートも同様に作成する */}
+          <Route path="/applications" element={<ApplicationPage />} />
+          <Route path="/applications/:id" element={<ApplicationDetail />} />
+         
         </Route>
       </Routes>
     </BrowserRouter>

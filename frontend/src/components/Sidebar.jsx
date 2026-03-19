@@ -17,7 +17,7 @@ export default function Sidebar() {
         </li>
 
         <li className="nav-item">
-          <Link className="nav-link fw-semibold" to="/application">
+          <Link className="nav-link fw-semibold" to="/applications">
             申込管理
           </Link>
         </li>

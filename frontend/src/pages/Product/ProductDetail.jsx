@@ -6,7 +6,8 @@ export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const deleteProduct = useDeleteProduct();
-const handleDelete = async () => {
+
+  const handleDelete = async () => {
   if (!window.confirm("この商品を削除しますか？")) return;
 
   try {
