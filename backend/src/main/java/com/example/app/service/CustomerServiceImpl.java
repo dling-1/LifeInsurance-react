@@ -31,7 +31,7 @@ public class CustomerServiceImpl implements CustomerService {
 	}
 
 	@Override
-	public void register(Customer customer) {
+	public Customer register(Customer customer) {
 		
 		// 年齢計算
 		LocalDate today = LocalDate.now();
@@ -39,12 +39,14 @@ public class CustomerServiceImpl implements CustomerService {
 		customer.setAge(age);
 
 		customerMapper.insert(customer);
+		return customer;
 	}
 
 	
 	@Override
-	public void update(Customer customer) {
+	public  Customer update(Customer customer) {
 		customerMapper.update(customer);
+		return customer;
 
 	}
 

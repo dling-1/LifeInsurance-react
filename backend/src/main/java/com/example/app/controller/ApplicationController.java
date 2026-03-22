@@ -1,284 +1,171 @@
 package com.example.app.controller;
 
-import java.time.LocalDate;
+
 import java.util.List;
 
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
-
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.Errors;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.example.app.common.AppConstants;
 import com.example.app.domain.Application;
-import com.example.app.domain.Customer;
-import com.example.app.domain.Product;
-import com.example.app.domain.Staff;
 import com.example.app.service.ApplicationService;
-import com.example.app.service.CustomerService;
-import com.example.app.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
 
-@Controller
-@RequestMapping("/application")
+@RestController
+@RequestMapping("/api/applications")
 @RequiredArgsConstructor
 public class ApplicationController {
-	private final HttpSession session;
 
-	private final ProductService productService;
-	private final CustomerService customerService;
-	private final ApplicationService applicationService;
+    private final ApplicationService applicationService;
 
-	/* =====================
-	 * 一覧画面表示
-	 * ===================== */
-	@GetMapping("showSearch")
-	public String showSearch(Model model) {
+    /* =====================
+     * 一覧
+     * ===================== */
+    @GetMapping
+    public ResponseEntity<List<Application>> findAll() {
 
-		model.addAttribute("applicationForm", new Application());
-		// 一覧データ
-		model.addAttribute("applicationList", applicationService.findAll());
-		model.addAttribute("function", "application");
+        List<Application> list = applicationService.findAll();
 
-		return AppConstants.LAYOUT_BASE;
-	}
+        return ResponseEntity.ok(list);
+    }
 
-	/* =====================
-	 * 検索条件
-	 * ===================== */
-	@PostMapping("/search")
-	public String search(
-			@RequestParam(required = false) Integer applicationId,
-			@RequestParam(required = false) String customerName,
-			@RequestParam(required = false) String productName,
-			@RequestParam(required = false) String productType,
-			@RequestParam(required = false) String paymentMethod,
-			@RequestParam(required = false) String applicationStatus,
-			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-			Model model) {
+    /* =====================
+     * 詳細
+     * ===================== */
+    @GetMapping("/{id}")
+    public ResponseEntity<?> findById(@PathVariable Integer id) {
 
-		// 検索条件を保持（★ここがポイント）
-		model.addAttribute("applicationId", applicationId);
-		model.addAttribute("customerName", customerName);
-		model.addAttribute("productName", productName);
-		model.addAttribute("productType", productType);
-		model.addAttribute("paymentMethod", paymentMethod);
-		model.addAttribute("applicationStatus", applicationStatus);
-		model.addAttribute("startDate", startDate);
-		model.addAttribute("endDate", endDate);
+        Application app = applicationService.findById(id);
 
-		// ★ 全条件未入力チェック
-		boolean noCondition = applicationId == null
-				&& isBlank(customerName)
-				&& isBlank(productName)
-				&& isBlank(productType)
-				&& isBlank(paymentMethod)
-				&& isBlank(applicationStatus)
-				&& startDate == null
-				&& endDate == null;
+        if (app == null) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body("該当する申込が存在しません");
+        }
 
-		if (noCondition) {
-			model.addAttribute("applicationList", List.of());
-			model.addAttribute("errorMessage", "検索条件を1つ以上入力してください。");
-			model.addAttribute("function", "application");
-			return AppConstants.LAYOUT_BASE;
-		}
-		//会員の名前取得
-		Customer custome = new Customer();
-		custome.setCustomerName(customerName);
+        return ResponseEntity.ok(app);
+    }
 
-		//商品取得
-		Product product = new Product();
-		product.setProductName(productName);
-		product.setProductType(productType);
+    /* =====================
+     * 検索
+     * ===================== */
+    @PostMapping("/search")
+    public ResponseEntity<?> search(@RequestBody Application condition) {
 
-		//申込取得
-		Application application = new Application();
-		application.setApplicationId(applicationId);
-		application.setCustomer(custome);
-		application.setProduct(product);
-		application.setPaymentMethod(paymentMethod);
-		application.setApplicationStatus(applicationStatus);
-		application.setStartDate(startDate);
-		application.setEndDate(endDate);
+        // 条件未输入检查（对应你原来的逻辑）
+        boolean noCondition =
+                condition.getApplicationId() == null &&
+                isBlank(condition.getCustomer() != null ? condition.getCustomer().getCustomerName() : null) &&
+                isBlank(condition.getProduct() != null ? condition.getProduct().getProductName() : null) &&
+                isBlank(condition.getProduct() != null ? condition.getProduct().getProductType() : null) &&
+                isBlank(condition.getPaymentMethod()) &&
+                isBlank(condition.getApplicationStatus()) &&
+                condition.getStartDate() == null &&
+                condition.getEndDate() == null;
 
-		// ★ 検索実行
-		List<Application> applicationList = applicationService.search(application);
+        if (noCondition) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("検索条件を1つ以上入力してください");
+        }
 
-		// 検索結果が0件の場合
-		if (applicationList == null || applicationList.isEmpty()) {
-			model.addAttribute("successMessage", "該当する申込情報はありません。");
-		}
+        List<Application> list = applicationService.search(condition);
 
-		model.addAttribute("applicationList", applicationList);
-		model.addAttribute("function", "application");
+        if (list == null || list.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body("該当する申込情報はありません");
+        }
 
-		return AppConstants.LAYOUT_BASE;
-	}
+        return ResponseEntity.ok(list);
+    }
 
-	private boolean isBlank(String s) {
-		return s == null || s.isBlank();
-	}
+    /* =====================
+     * 登録
+     * ===================== */
+    @PostMapping
+    public ResponseEntity<?> create(@RequestBody Application app) {
 
-	/* =====================
-	* 詳細画面
-	* ===================== */
-	@GetMapping("/detail/{id}")
-	public String detail(@PathVariable Integer id, Model model) {
-		Application application = applicationService.findById(id);
-		model.addAttribute("app", application);
-		model.addAttribute("function", "application_detail");
+        // ★ 明細チェック（你原来的逻辑）
+        if (app.getDetailList() == null || app.getDetailList().isEmpty()) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("商品を1件以上追加してください");
+        }
 
-		return AppConstants.LAYOUT_BASE;
-	}
+        // ★ 顧客チェック
+        if (app.getCustomer() == null || app.getCustomer().getCustomerId() == null) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("顧客を選択してください");
+        }
 
-	/* =====================
-	 * 新規申込登録画面
-	 * ===================== */
-	@GetMapping("/create")
-	public String createForm(@RequestParam(value = "customerId", required = false) Integer customerId,
-			Model model) {
-		Application app = new Application();
-		app.setCustomer(new Customer()); // ★必須
-		app.setApplicationStatus("新規");
+        try {
+            applicationService.create(app);
 
-		// ★ 会員直申込の場合
-		if (customerId != null) {
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(app);
 
-			Customer customer = customerService.findById(customerId);
-			if (customer == null) {
-				throw new IllegalArgumentException("顧客が存在しません");
-				//				model.addAttribute("errorMessage", "指定された顧客が存在しません。");
-				//				return "redirect:/application/showSearch";
-			}
-			app.setCustomer(customer);// ★ 顧客確定
-			model.addAttribute("selectedCustomer", true);
-		} else {
-			// ★ 従来通り「選択式」
-			app.setCustomer(new Customer());
-			model.addAttribute("selectedCustomer", false);
-			model.addAttribute("customerList", customerService.findAll());
-		}
+        } catch (Exception e) {
 
-		model.addAttribute("applicationForm", app);
-		model.addAttribute("function", "application_create");
-		// 商品一覧（販売中のみ）
-		model.addAttribute("productList", productService.findAll());
-		// 顧客一覧
-		//		model.addAttribute("customerList", customerService.findAll());
-		return AppConstants.LAYOUT_BASE;
-	}
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("登録に失敗しました");
+        }
+    }
 
-	/* =====================
-	 * 登録処理
-	 * ===================== */
-	@PostMapping("/create")
-	public String create(
-			@Valid @ModelAttribute("applicationForm") Application applicationForm,
-			Errors errors,
-			RedirectAttributes redirectAttributes,
-			Model model) {
+    /* =====================
+     * 更新（ステータス制御）
+     * ===================== */
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(
+            @PathVariable Integer id,
+            @RequestBody Application application) {
 
-		// ★ 明細（商品）未選択チェック
-		if (applicationForm.getDetailList() == null || applicationForm.getDetailList().isEmpty()) {
-			errors.reject("detailList", "商品を1件以上追加してください");
-		}
+        Application current = applicationService.findById(id);
 
-		// 顧客未選択チェック
-		if (applicationForm.getCustomer() == null ||
-				applicationForm.getCustomer().getCustomerId() == null) {
+        // ★ 承認後チェック（你原来的逻辑 그대로）
+        if (!"新規".equals(current.getApplicationStatus())) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("ステータスが承認後のため編集できません");
+        }
 
-			errors.rejectValue("customer", "error.customer", "顧客を選択してください");
-		}
+        applicationService.update(application);
 
-		if (errors.hasErrors()) {
-			// ★ 会員直申込かどうかを復元
-			if (applicationForm.getCustomer() != null &&
-					applicationForm.getCustomer().getCustomerId() != null) {
-				Customer customer = customerService.findById(
-						applicationForm.getCustomer().getCustomerId());
-				
-				applicationForm.setCustomer(customer);// ★ 顧客確定
-				model.addAttribute("selectedCustomer", true);
-			} else {
-				model.addAttribute("selectedCustomer", false);
-				model.addAttribute("customerList", customerService.findAll());
-			}
-			model.addAttribute("customerList", customerService.findAll());
-//			model.addAttribute("productList", productService.findAll());
-			model.addAttribute("function", "application_create");
-			return AppConstants.LAYOUT_BASE;
-		}
+        return ResponseEntity.ok(application);
+    }
 
-		// ★ ログインスタッフを設定
-		Staff loginStaff = (Staff) session.getAttribute("loginname");
-		applicationForm.setCreatedBy(loginStaff.getLoginId());
-		applicationForm.setUpdatedBy(loginStaff.getLoginId());
-		applicationForm.setStaff(loginStaff);
+    /* =====================
+     * 削除
+     * ===================== */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable Integer id) {
 
-		applicationService.create(applicationForm);
-		redirectAttributes.addFlashAttribute(
-				"successMessage", "申し込みが完了しました。");
-		return "redirect:/application/showSearch";
-	}
+        try {
+            applicationService.deleteById(id);
 
-	/* =====================
-	 * 編集画面
-	 * ===================== */
-	@GetMapping("/edit/{id}")
-	public String editForm(@PathVariable() Integer id,
-			RedirectAttributes redirectAttributes,
-			Model model) {
-		Application app = applicationService.findById(id);
+            return ResponseEntity.ok("削除しました");
 
-		model.addAttribute("applicationEdit", app);
-		model.addAttribute("productList", productService.findAll());
-		model.addAttribute("function", "application_edit");
-		return AppConstants.LAYOUT_BASE;
-	}
+        } catch (Exception e) {
 
-	@PostMapping("/update")
-	public String update(@ModelAttribute Application application,
-			RedirectAttributes redirectAttributes,
-			Model model) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("削除に失敗しました");
+        }
+    }
 
-		Application current = applicationService.findById(application.getApplicationId());
-
-		// 承認後のため、チェック
-		if (!"新規".equals(current.getApplicationStatus())) {
-			redirectAttributes.addFlashAttribute("successMessage",
-					"ステータスが承認後のため、この申込は編集できません");
-			return "redirect:/application/edit/" + application.getApplicationId();
-		}
-
-		applicationService.update(application);
-		return "redirect:/application/detail/" + application.getApplicationId();
-	}
-
-	/* =====================
-	 * 削除処理（GET）
-	 * ===================== */
-	@GetMapping("/{id}/delete")
-	public String delete(@PathVariable("id") Integer id,
-			RedirectAttributes redirectAttributes) {
-
-		applicationService.deleteById(id);
-
-		redirectAttributes.addFlashAttribute(
-				"successMessage", "申込情報を削除しました。");
-
-		return "redirect:/application/showSearch";
-	}
-
+    /* ===================== */
+    private boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
 }

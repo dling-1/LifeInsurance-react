@@ -1,0 +1,36 @@
+src
+ ├─ api
+ │   ├─ customerApi.js
+ │   └─ productApi.js
+ │
+ ├─ hooks
+ │   ├─ useCustomer.js
+ │   └─ useProduct.js
+ │
+ ├─ components
+ │   └─ Form
+ │       └─ InputRow.jsx   ← 共通组件
+ │
+ ├─ pages
+ │   ├─ Customer
+ │   │   ├─ CustomerEdit.jsx
+ │   │   └─ CustomerDetail.jsx
+ │   │
+ │   └─ Product
+ │       ├─ ProductEdit.jsx
+ │       └─ ProductDetail.jsx
+
+
+       商品一覧
+   ↓
+詳細
+   ↓
+商品詳細
+   ↓
+編集
+   ↓
+商品編集画面
+   ↓
+更新
+   ↓
+商品詳細

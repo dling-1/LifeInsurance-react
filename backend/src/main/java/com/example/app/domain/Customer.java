@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import lombok.Data;
 
 @Data
@@ -34,6 +36,7 @@ public class Customer {
 	private String address;
 
 	@NotNull(message = "生年月は必須です")
+	@JsonFormat(pattern = "yyyy-MM-dd")
 	private LocalDate birthday;
 
 	private Staff staff;
