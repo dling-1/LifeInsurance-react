@@ -23,4 +23,7 @@ public interface ContractMapper {
     
     /** 申込ID契約中チャック */
     boolean existsActiveContractByApplicationId(Integer applicationId);
+
+    /*削除 */
+    int deleteById(Integer contractId);
 }

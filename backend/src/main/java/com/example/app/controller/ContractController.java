@@ -4,17 +4,10 @@ import java.util.List;
 
 import jakarta.servlet.http.HttpSession;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-import com.example.app.common.AppConstants;
-import com.example.app.domain.Application;
 import com.example.app.domain.Contract;
 import com.example.app.domain.ContractSearch;
 import com.example.app.domain.Staff;
@@ -23,102 +16,122 @@ import com.example.app.service.ContractService;
 
 import lombok.RequiredArgsConstructor;
 
-@Controller
-@RequestMapping("/contract")
+@RestController
+@RequestMapping("/api/contracts")
 @RequiredArgsConstructor
 public class ContractController {
-	private final HttpSession session;
-	private final ApplicationService applicationService;
-	private final ContractService contractService;
 
-	/* =====================
-	 * 一覧画面表示
-	 * ===================== */
-	@GetMapping("showSearch")
-	public String showSearch(Model model) {
-		ContractSearch contractSearch = new ContractSearch();
-		List<Contract> contractList = contractService.findAll();
-		model.addAttribute("contractSearch", contractSearch);
-		model.addAttribute("contractList", contractList);
-		model.addAttribute("function", "contract");
-		return AppConstants.LAYOUT_BASE;
-	}
+    private final HttpSession session;
+    private final ApplicationService applicationService;
+    private final ContractService contractService;
 
-	/** 検索 */
-	@PostMapping("/search")
-	public String search(@ModelAttribute ContractSearch condition, Model model) {
-		List<Contract> contractList = contractService.search(condition);
+    /* =====================
+     * 一覧
+     * ===================== */
+    @GetMapping
+    public ResponseEntity<List<Contract>> getList() {
 
-		// 検索結果が0件の場合
-		if (contractList == null || contractList.isEmpty()) {
-			model.addAttribute("successMessage", "該当する契約情報はありません。");
-		}
+        List<Contract> list = contractService.findAll();
 
-		model.addAttribute("contractSearch", condition);
-		model.addAttribute("contractList", contractList);
-		model.addAttribute("function", "contract");
-		return AppConstants.LAYOUT_BASE;
-	}
+        if (list == null || list.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
 
-	/* =====================
-	    * 契約作成（申込詳細から）
-	    * ===================== */
-	@GetMapping("/create/{applicationId}")
-	public String create(@PathVariable Integer applicationId, Model model) {
+        return ResponseEntity.ok(list);
+    }
 
-		Application application = applicationService.findById(applicationId);
+    /* =====================
+     * 検索
+     * ===================== */
+    @PostMapping("/search")
+    public ResponseEntity<List<Contract>> search(@RequestBody ContractSearch condition) {
 
-		model.addAttribute("app", application);
-		model.addAttribute("function", "contract_create");
+        List<Contract> list = contractService.search(condition);
 
-		return AppConstants.LAYOUT_BASE;
-	}
+        if (list == null || list.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
 
-	/* =====================
-	 * 契約登録（確定）
-	 * ===================== */
-	@PostMapping("/create/{applicationId}")
-	public String createContract(
-			@PathVariable Integer applicationId,
-			@ModelAttribute Contract contract,
-			RedirectAttributes redirectAttributes,
-			Model model) {
+        return ResponseEntity.ok(list);
+    }
 
-		// ログインスタッフ取得
-		Staff loginStaff = (Staff) session.getAttribute("loginname");
+    /* =====================
+     * 詳細
+     * ===================== */
+    @GetMapping("/{id}")
+    public ResponseEntity<Contract> getById(@PathVariable Integer id) {
 
-		// 契約作成
-		try {
-			contractService.create(applicationId,
-					loginStaff.getStaffName(), contract);
-		} catch (IllegalStateException e) {
-			Application application = applicationService.findById(applicationId);
-			model.addAttribute("app", application);
-			model.addAttribute("errorMessage", e.getMessage());
-			model.addAttribute("function", "contract_create");
-			return AppConstants.LAYOUT_BASE;
-		}
-		// 完了メッセージ idは契約ID
-		redirectAttributes.addFlashAttribute(
-				"successMessage", "契約を完了しました");
+        Contract contract = contractService.findByContractId(id);
 
-		// 契約検索へ
-		return "redirect:/contract/showSearch";
-	}
+        if (contract == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
 
-	/* =====================
-	 * 契約詳細表示
-	 * ===================== */
-	@GetMapping("/detail/{contractId}")
-	public String detail(@PathVariable Integer contractId,
-			Model model) {
-		Contract contract = contractService.findByContractId(contractId);
-		if (contract == null) {
-			// 万一の保険
-			return "redirect:/contract/search";
-		}
-		model.addAttribute("contract", contract);
-		model.addAttribute("function", "contract_detail");
-		return AppConstants.LAYOUT_BASE;
-	}
+        return ResponseEntity.ok(contract);
+    }
+
+    /* =====================
+     * 契約作成
+     * ===================== */
+    @PostMapping("/{applicationId}")
+    public ResponseEntity<?> create(
+            @PathVariable Integer applicationId,
+            @RequestBody Contract contract) {
+
+        try {
+            Staff loginStaff = (Staff) session.getAttribute("loginname");
+
+            if (loginStaff == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            int createdId = contractService.create(
+                    applicationId,
+                    loginStaff.getStaffName(),
+                    contract
+            );
+
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(createdId);
+
+        } catch (IllegalStateException e) {
+
+            // 🔥 业务错误（重复契約等）
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(e.getMessage());
+
+        } catch (Exception e) {
+
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("サーバーエラー");
+        }
+    }
+
+    /* =====================
+     * 削除
+     * ===================== */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable Integer id) {
+
+        try {
+            int deleted = contractService.deleteById(id);
+
+            return ResponseEntity.ok(deleted);
+
+        } catch (IllegalStateException e) {
+
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(e.getMessage());
+
+        } catch (Exception e) {
+
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("削除失敗");
+        }
+    }
 }

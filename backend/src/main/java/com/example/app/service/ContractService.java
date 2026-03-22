@@ -16,4 +16,7 @@ public interface ContractService {
     
     //検索
     List<Contract> search(ContractSearch condition);
+
+    //削除
+    int deleteById(Integer contractId);
 }

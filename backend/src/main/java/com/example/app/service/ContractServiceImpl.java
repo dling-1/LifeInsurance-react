@@ -82,4 +82,16 @@ public class ContractServiceImpl implements ContractService {
 		return contractMapper.findAll();
 	}
 
+
+//削除
+	@Override
+      public int deleteById(Integer contractId) {
+		 
+	    return contractMapper.deleteById(contractId);
+		
+
+	}
+
+
+
 }
