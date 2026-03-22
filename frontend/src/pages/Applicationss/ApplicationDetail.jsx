@@ -17,7 +17,7 @@ export default function ApplicationDetail() {
       alert("削除しました");
       navigate("/applications");
     } catch (error) {
-      alert("削除失敗");
+      alert("契約が存在するため削除できません");
     }
   };
 
@@ -38,12 +38,13 @@ export default function ApplicationDetail() {
             <DetailRow label="支払方法" value={app.paymentMethod} />
             <DetailRow label="申込ステータス" value={app.applicationStatus} />
 
-            <DetailRow label="申込日" value={app.startDate} />
+            <DetailRow label="申込日" value={app.appliedDate} />
             <DetailRow label="作成日" value={app.createdAt} />
 
             <DetailRow
               label="合計保険料"
-              value={`${app.totalAmount?.toLocaleString()} 円`}
+
+              value={`${app.totalPremium?.toLocaleString()} 円`}
             />
           </div>
         </div>

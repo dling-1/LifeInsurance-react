@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function ApplicationSearch({ onSearch }) {
+
+  const navigate = useNavigate();
   const [form, setForm] = useState({});
 
   const handleChange = (e) => {
@@ -67,6 +70,7 @@ export default function ApplicationSearch({ onSearch }) {
                 <option value="">-- 選択してください --</option>
                 <option value="銀行振込">銀行振込</option>
                 <option value="クレジットカード">クレジットカード</option>
+                <option value="現金">現金</option>
               </select>
             </div>
           </div>
@@ -172,6 +176,7 @@ export default function ApplicationSearch({ onSearch }) {
           <button
             type="button"
             className="btn btn-success"
+            onClick={() => navigate("/applications/create")}  
           >
             新規申込
           </button>

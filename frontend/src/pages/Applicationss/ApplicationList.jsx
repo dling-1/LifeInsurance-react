@@ -26,7 +26,7 @@ export default function ApplicationList({ applications = [] }) {
               <tr key={a.applicationId}>
                 <td>{a.applicationId}</td>
                 <td>{a.customer?.customerName}</td>
-                <td>{a.startDate}</td>
+                <td>{a.appliedDate}</td>
                 <td>{a.paymentMethod}</td>
                 <td>{a.applicationStatus}</td>
                 <td>{a.createdAt}</td>
