@@ -37,7 +37,7 @@ export default function CustomerList({ customers = [] }) {
               <tr key={c.customerId} className="text-center">
                 <td>{c.customerId}</td>
                 <td>{c.customerName}</td>
-                <td>{c.gender}</td>
+                <td>{c.sex}</td>
                 <td>{c.age}</td>
                 <td>{c.birthday}</td>
                 <td>{c.phoneNumber}</td>
