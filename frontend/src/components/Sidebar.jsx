@@ -23,7 +23,7 @@ export default function Sidebar() {
         </li>
 
         <li className="nav-item">
-          <Link className="nav-link fw-semibold" to="/contract">
+          <Link className="nav-link fw-semibold" to="/contracts">
             契約管理
           </Link>
         </li>

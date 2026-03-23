@@ -14,6 +14,8 @@ import ApplicationPage from "./pages/Applicationss/ApplicationPage";
 import ApplicationDetail from "./pages/Applicationss/ApplicationDetail";
 import ApplicationCreate from "./pages/Applicationss/ApplicationCreate";
 import ApplicationEdit from "./pages/Applicationss/ApplicationEdit";
+import ContractPage from "./pages/Contract/ContractPage";
+import ContractDetail from "./pages/Contract/ContractDetail";
 
 function Home() {
   return <h1>ホーム画面</h1>;
@@ -46,6 +48,10 @@ export default function App() {
           <Route path="/applications/:id" element={<ApplicationDetail />} />
           <Route path="/applications/create" element={<ApplicationCreate />} />
           <Route path="/applications/:id/edit" element={<ApplicationEdit />} />
+
+          {/*契約のルートも同様に作成する*/}
+        <Route path="contracts" element={<ContractPage />} />
+        <Route path="/contracts/:id" element={<ContractDetail />} />
          
         </Route>
       </Routes>
