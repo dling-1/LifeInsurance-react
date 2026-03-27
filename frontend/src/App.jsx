@@ -18,7 +18,7 @@ import ContractPage from "./pages/Contract/ContractPage";
 import ContractDetail from "./pages/Contract/ContractDetail";
 
 function Home() {
-  return <h1>ホーム画面</h1>;
+  return <h1></h1>;
 }
 
 export default function App() {

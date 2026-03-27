@@ -19,7 +19,9 @@ export default function Header() {
 
       <div className="ms-auto d-flex align-items-center gap-3">
         {staff && (
-          <span className="badge bg-white text-primary">{staff.staffName}</span>
+          <span className="badge bg-white text-primary fs-6">
+            {staff.staffName}
+          </span>
         )}
 
         <button className="btn btn-outline-light btn-sm" onClick={logout}>
